@@ -11,6 +11,7 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 - **The engine now listens on `127.0.0.1` by default instead of `0.0.0.0`.** Local mode asks for no credentials, so a plain `novomcp` start is now reachable only from the same machine. If other machines connect to an engine you run outside Docker, set `NOVOMCP_HOST=0.0.0.0` before upgrading and put it behind a firewall. The published Docker image sets this itself, so `docker run -p 8018:8018` works as before. The dashboard's dev server (`npm run dev`) also binds `127.0.0.1` now. (#142)
 
 ### Fixed
+- The `novomcp` package on PyPI and the engine's Docker image now include `LICENSE`, `LICENSE.core` and `NOTICE`; earlier ones shipped without them. `LICENSE` is now the full Apache-2.0 text, and the explanation of which code is under which license moved to `NOTICE`. License terms are unchanged.
 - Databricks queries now use the `?` placeholder the current `databricks-sql-connector` expects.
 - The pull pipeline no longer fails when a row has no exclusion reason.
 
