@@ -86,7 +86,7 @@ No Python, no build — pull the published image and run it:
 docker run --rm -p 8018:8018 ghcr.io/novomcp/novomcp:latest
 ```
 
-The engine listens on port 8018 (MCP + REST); `/health` is the readiness check. In local mode it asks for no credentials, so outside Docker it binds `127.0.0.1` and only your own machine can reach it. Set `NOVOMCP_HOST=0.0.0.0` to accept connections from your network, and put it behind a firewall when you do. The image is rebuilt on every push to `main` (`:latest`, plus `:sha-<short>` to pin an exact build) and on each release tag (`:vX.Y.Z`, with the moving `:X.Y` and `:X`). It's public — no login to pull. Pass configuration with `-e`, e.g. `-e NOVOMCP_QM_URL=...` to wire a compute service.
+The engine listens on port 8018 (MCP + REST); `/health` is the readiness check. In local mode it asks for no credentials, so outside Docker it binds `127.0.0.1` and only your own machine can reach it. Set `NOVOMCP_HOST=0.0.0.0` to accept connections from your network, and put it behind a firewall when you do. The image is rebuilt on every push to `main` (`:latest`, plus `:sha-<short>` to pin an exact build) and on each release tag (`:X.Y.Z`, e.g. `:2.0.0`, with the moving `:X.Y` and `:X`; no leading `v`). It's public — no login to pull. Pass configuration with `-e`, e.g. `-e NOVOMCP_QM_URL=...` to wire a compute service.
 
 ### From source
 
