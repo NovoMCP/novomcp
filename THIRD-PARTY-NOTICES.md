@@ -24,7 +24,7 @@ Last regenerated: 2026-07-20 against the current mirror at commit main HEAD.
 ## License compatibility summary
 
 **NovoMCP top-level:** Apache-2.0 (`LICENSE`)
-**Orchestration core (`orchestrator/mcp/`):** BSL 1.1 → Apache-2.0 change date 2029-07-12 (`LICENSE.core`)
+**Orchestration core (`orchestrator/src/novomcp/mcp/`):** BSL 1.1 → Apache-2.0 change date 2029-07-12 (`LICENSE.core`)
 
 **No AGPL, GPL, MPL-with-modification, or other non-compatible licenses in the shipped tree.** Every dependency is either:
 

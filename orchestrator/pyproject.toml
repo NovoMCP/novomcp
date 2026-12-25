@@ -13,6 +13,9 @@ name = "novomcp"
 description = "NovoMCP — the open computational chemistry engine (MCP + REST server)."
 requires-python = ">=3.10"
 license = "Apache-2.0 AND BUSL-1.1"
+# Copies of the repo-root files: a build can only include files under this
+# directory. CI (smoke.yml, security job) fails if they drift from the originals.
+license-files = ["LICENSE", "LICENSE.core", "NOTICE"]
 authors = [{ name = "NovoMCP (Quant NexusAI Inc.)" }]
 keywords = ["computational-chemistry", "mcp", "drug-discovery", "materials-science", "cheminformatics", "admet"]
 classifiers = [

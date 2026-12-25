@@ -155,6 +155,11 @@ jobs:
           python-version: '3.11'
       - name: Security scan (infra + secrets + closed-code leaks)
         run: python3 scripts/security_scan.py
+      - name: Packaged license files match the repo root
+        run: |
+          for f in LICENSE LICENSE.core NOTICE; do
+            cmp "$f" "orchestrator/$f" || { echo "::error::orchestrator/$f differs from $f - copy the root file over it"; exit 1; }
+          done
 
   analysis-tests:
     # Exercises the optional analysis/ modules (trajectory_diagnostic) and validates

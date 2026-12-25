@@ -141,7 +141,7 @@ The spine (auth / metering / audit) is a runtime boundary, the same code runs st
 
 - **Top-level tree** (surfaces, wrappers, connectors, protocol docs), **Apache-2.0** (`LICENSE`)
 - **Orchestration core** (`orchestrator/src/novomcp/mcp/`), **Business Source License 1.1** with a change date of 2029-07-12 to Apache-2.0 (`LICENSE.core`). Self-hosting, modification and production use are all permitted immediately; the one exception is offering the core to third parties as a hosted or embedded part of a paid product that competes with NovoMCP.
-- **Pre-trained model weights** in companion repositories, **MIT** unless a model's own page says otherwise. The optional pKa weights are for non-commercial use only.
+- **Pre-trained model weights** in companion repositories, each under its own license: ADMET (`addie-models`) **MIT**, solubility **Apache-2.0**, and pKa **CC-BY-NC-SA-4.0**. The pKa weights are opt-in and for non-commercial use only, because their main training set, the IUPAC Dissociation Constants, is NonCommercial. BDE uses the third-party `alfabet` package under its own license.
 
 ## Contributing
 
