@@ -21,7 +21,7 @@ Thanks for taking an interest. NovoMCP is a **reference-quality open-source proj
 
 - **Passes CI.** No linter or test breakage.
 - **Stays self-contained.** PRs that add hooks or dependencies on external hosted services (rather than the local engine) will be closed. If your idea only works against a hosted backend, it belongs elsewhere.
-- **Preserves the seam.** The `AuthGate` / `CreditMeter` / `AuditSink` interfaces in `orchestrator/mcp/spine.py` are the engine's extension points. Changing them requires a discussion in an issue first.
+- **Preserves the seam.** The `AuthGate` / `CreditMeter` / `AuditSink` interfaces in `orchestrator/src/novomcp/mcp/spine.py` are the engine's extension points. Changing them requires a discussion in an issue first.
 - **Documents its own reasoning.** Non-obvious code gets a one-line comment explaining *why*, not *what*.
 
 ## Attribution
@@ -33,7 +33,7 @@ Merged PRs get credited in the `CHANGELOG` for the next release. Contributors al
 By opening a PR against this repo you agree that your contribution is licensed under:
 
 - **Apache-2.0** if it lands in a path governed by the top-level `LICENSE`
-- **Business Source License 1.1 → Apache-2.0 (change date 2029-07-12)** if it lands in `orchestrator/mcp/` (governed by `LICENSE.core`)
+- **Business Source License 1.1 → Apache-2.0 (change date 2029-07-12)** if it lands in `orchestrator/src/novomcp/mcp/` (governed by `LICENSE.core`)
 
 If either is a blocker, tell us in the PR description and we'll work something out.
 
