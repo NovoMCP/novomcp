@@ -96,8 +96,10 @@ docker pull ghcr.io/novomcp/novomcp:latest
 docker restart novomcp   # or however your compose/k8s manifest names it
 ```
 
-Tags: `:latest` tracks `main`; `:sha-<short>` pins an exact `main` build; `:vX.Y.Z`
-(plus the moving `:X.Y` and `:X`) are published on each release tag.
+Tags: `:latest` tracks `main`; `:sha-<short>` pins an exact `main` build; `:X.Y.Z`
+(plus the moving `:X.Y` and `:X`) are published on each release tag. The version
+tags carry no leading `v` — the release is tagged `v2.0.0` in git, but the image
+is `ghcr.io/novomcp/novomcp:2.0.0`.
 
 ### Homebrew (later)
 

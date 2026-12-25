@@ -102,7 +102,7 @@ spec:
     spec:
       containers:
         - name: engine
-          image: ghcr.io/novomcp/engine:latest
+          image: ghcr.io/novomcp/novomcp:latest
           ports: [{ containerPort: 8018 }]
           resources:
             requests: { cpu: "500m", memory: "1Gi" }
