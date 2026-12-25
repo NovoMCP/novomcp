@@ -30,6 +30,9 @@ COPY src ./src/
 
 # Runtime environment
 ENV PORT=8018
+# The engine binds loopback by default; in a container it has to listen on the
+# container's interface for the published port to reach it.
+ENV NOVOMCP_HOST=0.0.0.0
 ENV PYTHONUNBUFFERED=1
 ENV AWS_REGION=us-east-1
 
