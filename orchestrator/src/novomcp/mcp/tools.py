@@ -3401,99 +3401,51 @@ MCP_RESOURCE_DATA = {
         },
         "last_updated": "2026-01-17"
     },
+    # Shown to MCP clients. On each release, add an entry here to match CHANGELOG.md;
+    # test_release_metadata.py fails if the newest entry is not the engine version.
     "changelog": {
-        "current_version": "2.7.0",
-        "last_updated": "2026-02-23T00:00:00Z",
-        "total_tools": 24,
-        "note": "If tools listed in recent changes are not visible in your tool list, disconnect and reconnect your MCP connection to refresh.",
+        "current_version": ENGINE_VERSION,
+        "last_updated": "2026-12-25T00:00:00Z",
+        "total_tools": len(MCP_TOOLS),
+        "note": "If tools listed in recent changes are not visible in your tool list, the service they need may not be configured. After configuring it, restart the engine and reconnect your MCP connection.",
+        "full_changelog": "https://github.com/NovoMCP/novomcp/blob/main/CHANGELOG.md",
         "recent_changes": [
             {
-                "version": "2.7.0",
-                "date": "2026-02-23",
-                "changes": [
-                    "Added 'pull_from_source' tool — bidirectional data pipeline (Team tier)",
-                    "pull_from_source actions: preview, pull, estimate_pipeline, execute_pipeline",
-                    "Pull compounds from Snowflake/Databricks, run ADMET/compliance/optimization, push enriched results back",
-                    "Data connectors are Enterprise-only (row limit: 10,000)",
-                    "Credit preview with confirmation token for pipeline audit (21 CFR Part 11 compliance artifact)"
-                ]
-            },
-            {
-                "version": "2.6.1",
-                "date": "2026-02-16",
-                "changes": [
-                    "Consolidated 4 export tools into unified 'push_to_destination' tool with action parameter",
-                    "push_to_destination actions: list_connections, discover_schema, preview_mapping, export",
-                    "Use push_to_destination(action='export', ...) to push results to BigQuery, Google Sheets, Snowflake, etc."
-                ]
-            },
-            {
-                "version": "2.6.0",
-                "date": "2026-02-15",
-                "changes": [
-                    "Added enterprise data export pipeline with OAuth 2.0 connector support",
-                    "9 supported connectors: Snowflake, BigQuery, Google Sheets, Databricks, Salesforce, PostgreSQL, Notion, Benchling, Supabase",
-                    "Removed Airtable and S3/Parquet connectors (no OAuth support)",
-                    "Auto field mapping with confidence scores when exporting tool results",
-                    "Token refresh handled transparently for OAuth connections"
-                ]
-            },
-            {
-                "version": "2.5.2",
-                "date": "2026-01-22",
-                "changes": [
-                    "Added get_credit_usage tool (Free, 0 credits) - dedicated tool for checking credit balance",
-                    "Added version info to get_platform_info response (version, tools_updated, tool_count)",
-                    "Updated get_molecule_profile to suggest predict_admet for novel molecules",
-                    "Updated predict_admet description to clarify it works on ANY molecule",
-                    "Added changelog MCP resource"
-                ]
-            },
-            {
-                "version": "2.5.0",
-                "date": "2026-01-21",
-                "changes": [
-                    "Added credit/shadow billing system",
-                    "Each tool now has a credit cost (0-100 credits)",
-                    "Added get_platform_info(info_type='usage') for credit balance",
-                    "Added mcp_command_audit table for usage tracking"
-                ]
-            },
-            {
-                "version": "2.4.0",
-                "date": "2026-01-19",
-                "changes": [
-                    "Added get_job_status tool - universal async job checker",
-                    "predict_structure now waits up to 60s for fast completions",
-                    "Improved tool descriptions for async operations"
-                ]
-            },
-            {
-                "version": "2.3.0",
-                "date": "2026-01-19",
-                "changes": [
-                    "Added get_platform_info tool - platform information and stats",
-                    "Re-indexed 2,416 USPTO patents with abstracts"
-                ]
-            },
-            {
-                "version": "2.2.0",
-                "date": "2026-01-17",
-                "changes": [
-                    "Added MCP Resources (3): admet_properties, tier_features, database_stats",
-                    "Added MCP Prompts (4): quick_check, full_analysis, find_alternatives, literature_review"
-                ]
-            },
-            {
                 "version": "2.0.0",
-                "date": "2026-01-18",
+                "date": "2026-12-25",
                 "changes": [
-                    "Added calculate_properties (Pro) - RDKit property calculations",
-                    "Added predict_admet (Team) - 40+ ADMET predictions via ML models",
-                    "Added get_3d_properties (Team) - 32+ 3D molecular properties",
-                    "Added search_literature (Pro) - Search 14K drug discovery papers",
-                    "Added search_patents (Pro) - Search 2.4K USPTO patents"
+                    "The engine listens on 127.0.0.1 by default; set NOVOMCP_HOST=0.0.0.0 to accept other machines",
+                    "Settings renamed: GROMACS_MD_URL, LEAD_OPTIMIZATION_URL and MOLMIM_OPTIMIZER_URL replace GROMACS_URL, LEAD_OPT_URL and MOLMIM_URL",
+                    "Added run_materials_ag: guided screening for OLED, electrolyte and catalyst materials",
+                    "Removed predict_clinical_outcomes",
+                    "push_to_destination and pull_from_source work with Snowflake and Databricks on a self-hosted engine",
+                    "search_literature works with no key, using PubMed",
+                    "save_funnel_stage, get_funnel_audit and list_funnels work on a local engine",
+                    "screen_library now checks novel molecules for structural alerts; earlier alert_free counts may have been too high",
+                    "get_molecule_profile fails when it cannot read a molecule, instead of returning success",
+                    "Molecular dynamics jobs can be run, polled and cancelled on a local engine",
+                    "No credits or tiers on a self-hosted engine"
                 ]
+            },
+            {
+                "version": "1.4.3",
+                "date": "2026-08-03",
+                "changes": ["Package license metadata corrected to Apache-2.0 AND BUSL-1.1"]
+            },
+            {
+                "version": "1.4.2",
+                "date": "2026-08-03",
+                "changes": ["Unpinned email-validator so uv and uvx can install the engine"]
+            },
+            {
+                "version": "1.4.1",
+                "date": "2026-08-03",
+                "changes": ["The engine is a Python package: pip install novomcp"]
+            },
+            {
+                "version": "1.4.0",
+                "date": "2026-07-30",
+                "changes": ["Cheminformatics and public-API search tools now come from the novomcp-lite package"]
             }
         ]
     }
@@ -5365,7 +5317,7 @@ class MCPToolExecutor:
                 "platform": "NovoMCP",
                 "version": ENGINE_VERSION,
                 "tool_count": len(MCP_TOOLS),
-                "description": "Open computational chemistry engine for drug discovery and materials science. Ships with 13 always-available tools (RDKit properties, structural filters, ChEMBL/ClinicalTrials/bioRxiv search, autonomous discovery mode). Additional tools unlock as you configure ADMET, docking, MD, QM, and structure-prediction services. Runs un-metered when self-hosted.",
+                "description": "Open computational chemistry engine for drug discovery and materials science. Ships with 18 always-available tools (RDKit properties, structural filters, ChEMBL/ClinicalTrials/bioRxiv/PubMed search, autonomous discovery mode, run audit trails). Additional tools unlock as you configure ADMET, docking, MD, QM, and structure-prediction services. Runs un-metered when self-hosted.",
                 "update_status": update_status,
                 "database_statistics": database_stats,
                 "admet_capabilities": admet_capabilities,

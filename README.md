@@ -104,7 +104,7 @@ The engine's spine is configurable via environment variables:
 | `NOVO_AUDIT` | `local` \| `hosted` | `local` | `local` = JSON-lines to file; `hosted` = certified audit service |
 | `NOVO_AUDIT_PATH` | filesystem path | `~/.novo/audit.jsonl` | Where `FileAuditSink` writes |
 
-Setting any of `NOVO_AUTH` / `NOVO_METER` / `NOVO_AUDIT` to `custom` loads implementations from a `spine_custom` module. Write your own against the three protocols in `orchestrator/src/novomcp/mcp/spine.py`, `AuthGate`, `CreditMeter`, `AuditSink`, and put the module on the import path. The interfaces are stable.
+Setting any of `NOVO_AUTH` / `NOVO_METER` / `NOVO_AUDIT` to `custom` loads implementations from a `spine_custom` module. Write your own against the three protocols in `orchestrator/src/novomcp/mcp/spine.py`, `AuthGate`, `UsageMeter`, `AuditSink`, and put the module on the import path. The interfaces are stable.
 
 ## Surfaces
 
@@ -123,7 +123,7 @@ Every surface is a thin backend-configurable client. Point it at a local engine 
                                            │  ┌──────────────┐    │
                                            │  │  AuthGate    │    │
    ┌────────────┐    ┌──────────────┐      │  ├──────────────┤    │
-   │ Surfaces   │──▶│ Engine core  │──────▶│  │ CreditMeter  │    │
+   │ Surfaces   │──▶│ Engine core  │──────▶│  │ UsageMeter   │    │
    │ CLI / MCP  │    │ (funnel +    │      │  ├──────────────┤    │
    │ REST / UI  │    │  tool exec)  │      │  │ AuditSink    │    │
    └────────────┘    └──────┬───────┘      │  └──────────────┘    │

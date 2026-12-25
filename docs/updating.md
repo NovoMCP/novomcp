@@ -45,14 +45,14 @@ If someone asks "will you dockerize it?" — yes, both ways: docker-compose buil
 
 If someone asks "is there a PyPI package?" — yes, `pip install novomcp` (git clone also works).
 
-If someone asks "is there a CLI?" — `novo` is on the roadmap (targeted v1.4.5); for now the MCP interface (any MCP-compatible AI assistant) or the REST API are the two "call it programmatically" paths.
+If someone asks "is there a CLI?" — `novo` is on the roadmap; for now the MCP interface (any MCP-compatible AI assistant) or the REST API are the two "call it programmatically" paths.
 
 ## How updates work
 
 New versions ship weekly. Your install tells you when there's a new one — check the boot log for a line like:
 
 ```
-NovoMCP v1.4.3 running. A newer release is available: https://github.com/NovoMCP/novomcp/releases/latest
+NovoMCP v2.0.0 running. A newer release is available: https://github.com/NovoMCP/novomcp/releases/latest
 ```
 
 You can also ask the engine at any time via any MCP client:
@@ -110,7 +110,7 @@ brew upgrade novomcp
 On the first boot after an upgrade, you'll see:
 
 ```
-NovoMCP upgraded from v1.4.2 → v1.4.3. Release notes: https://github.com/NovoMCP/novomcp/blob/main/docs/changelog.md
+NovoMCP upgraded from v1.4.3 → v2.0.0. Release notes: https://github.com/NovoMCP/novomcp/blob/main/docs/changelog.md
 ```
 
 Then follow the changelog link to read what changed.
