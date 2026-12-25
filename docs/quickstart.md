@@ -4,7 +4,7 @@ Boot the NovoMCP engine locally in about 2 minutes. No API keys, nothing to prov
 
 ## Requirements
 
-- **Python 3.10 or later.** Python 3.9 hit end-of-life October 2025; several transitive deps require 3.10+.
+- **Python 3.10, 3.11 or 3.12** — 3.11 or 3.12 recommended. Python 3.9 hit end-of-life October 2025, and the pinned `numpy`/`rdkit` publish no wheels for 3.13 or 3.14, so those versions need a C compiler and a long source build.
 
 Check what you have:
 
