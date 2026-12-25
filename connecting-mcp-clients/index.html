@@ -2505,7 +2505,7 @@
 <p>NovoMCP speaks MCP over two transports, and clients differ in which they accept:</p>
 <ul>
 <li><strong>HTTP — the full engine on <code>:8018</code>.</strong> All 69 tools. Clients that speak MCP over HTTP (Cursor, Codex, ChatGPT connectors) point straight at <code>http://localhost:8018/mcp/</code>. Clients that only accept a stdio <em>command</em> (Claude Desktop, Zed) reach the HTTP engine through the tiny <code>npx mcp-remote</code> bridge shown in those sections.</li>
-<li><strong>stdio — a command the client spawns.</strong> Zero networking; the client runs a local process and talks over stdin/stdout. If you installed <code>novomcp-lite</code> (the Apache-licensed chem + search subset, <code>pip install novomcp-lite</code>), its <code>novomcp-lite</code> command <em>is</em> a stdio MCP server — drop it into any command-based client (Claude Desktop, Zed, Codex) with no bridge. It exposes a subset of the 69 tools, so it's the fastest start, not the full surface.</li>
+<li><strong>stdio — a command the client spawns.</strong> Zero networking; the client runs a local process and talks over stdin/stdout. If you installed <code>novomcp-lite</code> (the Apache-licensed chem + search subset, <code>pip install "novomcp-lite[mcp]"</code> — the <code>[mcp]</code> extra is what makes it a server a client can start), its <code>novomcp-lite</code> command <em>is</em> a stdio MCP server — drop it into any command-based client (Claude Desktop, Zed, Codex) with no bridge. It exposes a subset of the 69 tools, so it's the fastest start, not the full surface.</li>
 </ul>
 <p>Rule of thumb: <strong>want all 69 tools → the HTTP engine</strong> (directly or via <code>mcp-remote</code>); <strong>want the quickest start → the <code>novomcp-lite</code> command.</strong></p>
 <hr />
@@ -2617,13 +2617,14 @@
 </ul>
 <p>In the terminal running the engine, you should see an incoming request when Claude connects — that's the initialize handshake.</p>
 <h3 id="4-try-a-real-query">4. Try a real query<a class="headerlink" href="#4-try-a-real-query" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Using NovoMCP, get me the ADMET properties of aspirin
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Using NovoMCP, profile this molecule: CC(=O)Oc1ccccc1C(=O)O
 </span></code></pre></div>
-<p>Claude picks a tool (usually <code>get_molecule_profile</code> or <code>predict_admet</code>), calls it, and returns the results.</p>
+<p>Claude calls <code>get_molecule_profile</code> and returns molecular weight, LogP, TPSA, QED, Lipinski and structural alerts — all computed locally by RDKit, with nothing else to configure.</p>
+<p>Ask for ADMET (<code>predict_admet</code>) once you have wired the ADMET service; until then the tool is not in the list. See <a href="../deploying-services/">Deploying services</a>.</p>
 <p>For autonomous discovery-funnel mode:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>agm glioblastoma
 </span></code></pre></div>
-<p>Claude calls <code>run_novo_ag(disease="glioblastoma")</code> and starts executing the 11-stage discovery protocol.</p>
+<p>Claude calls <code>run_novo_ag(disease="glioblastoma")</code>. With the compute stack wired it runs the 11-stage discovery protocol; on a bare install it returns a setup guide naming the services the funnel needs.</p>
 <hr />
 <h2 id="cursor">Cursor<a class="headerlink" href="#cursor" title="Permanent link">&para;</a></h2>
 <p>Cursor supports MCP via its settings UI or a config file.</p>
@@ -2673,7 +2674,7 @@
 </span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">  </span><span class="p">}</span>
 </span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="p">}</span>
 </span></code></pre></div>
-<p>Zed restarts the context server automatically on save — no editor restart needed. If you installed <code>novomcp-lite</code>, skip the bridge and set <code>"path": "novomcp-lite"</code> (drop the <code>args</code>) for the chem + search subset.</p>
+<p>Zed restarts the context server automatically on save — no editor restart needed. If you installed <code>novomcp-lite[mcp]</code>, skip the bridge and set <code>"path": "novomcp-lite"</code> (drop the <code>args</code>) for the chem + search subset.</p>
 <hr />
 <h2 id="openai-codex">OpenAI Codex<a class="headerlink" href="#openai-codex" title="Permanent link">&para;</a></h2>
 <p>Codex reads MCP config from <code>~/.codex/config.toml</code> (or a project-scoped <code>.codex/config.toml</code>) and supports <strong>both</strong> transports.</p>
@@ -2686,6 +2687,7 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NOVOMCP_TOKEN</span><span class="o">=</span>x
 </span></code></pre></div>
 <h3 id="the-novomcp-lite-command-stdio-subset-no-http">The <code>novomcp-lite</code> command (stdio subset, no HTTP)<a class="headerlink" href="#the-novomcp-lite-command-stdio-subset-no-http" title="Permanent link">&para;</a></h3>
+<p>Install it with the <code>[mcp]</code> extra first — <code>pip install "novomcp-lite[mcp]"</code> — or the client starts a command that exits with <code>ModuleNotFoundError: No module named 'mcp'</code>.</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">[mcp_servers.novomcp-lite]</span>
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">command</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"novomcp-lite"</span>
 </span></code></pre></div>
