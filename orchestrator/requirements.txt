@@ -105,7 +105,8 @@ novomcp-lite>=0.1,<0.2
 
 # PDB structure parsing (required for audit_system / intake classifier — moved
 # from gromacs-md to eliminate GPU cold-start dependency)
-MDAnalysis>=2.7.0
+# 2.8.0 is the first release packaged under the LGPL; 2.7.0 is labelled GPLv3+.
+MDAnalysis>=2.8.0
 pyyaml>=6.0
 
 # System monitoring

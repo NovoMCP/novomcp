@@ -9,6 +9,7 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 
 ### Changed
 - **The engine now listens on `127.0.0.1` by default instead of `0.0.0.0`.** Local mode asks for no credentials, so a plain `novomcp` start is now reachable only from the same machine. If other machines connect to an engine you run outside Docker, set `NOVOMCP_HOST=0.0.0.0` before upgrading and put it behind a firewall. The published Docker image sets this itself, so `docker run -p 8018:8018` works as before. The dashboard's dev server (`npm run dev`) also binds `127.0.0.1` now. (#142)
+- The minimum MDAnalysis version is now 2.8.0, up from 2.7.0. PyPI labels 2.7.0 as GPLv3+ and 2.8.0 onward as LGPLv3+. A fresh install already picks a newer version; an environment pinned to 2.7.0 has to upgrade.
 
 ### Fixed
 - The `novomcp` package on PyPI and the engine's Docker image now include `LICENSE`, `LICENSE.core` and `NOTICE`; earlier ones shipped without them. `LICENSE` is now the full Apache-2.0 text, and the explanation of which code is under which license moved to `NOTICE`. License terms are unchanged.
