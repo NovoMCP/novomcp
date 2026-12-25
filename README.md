@@ -29,10 +29,18 @@ If it says `Python 3.10`, `3.11`, or `3.12`, you're set — skip ahead. If it's 
 - **Docker / devcontainer:** use `python:3.11-slim` as your base image
 - **`asdf`, `mise`, `uv`, `conda`, `mamba`:** all fine — target 3.11 or 3.12 (e.g. `uv python install 3.11`)
 
-Then run the engine locally with no external services:
+The fastest start needs no clone at all — [uv](https://docs.astral.sh/uv/) fetches the package and runs the engine:
 
 ```bash
-git clone https://github.com/<your-org>/novomcp.git
+uvx novomcp
+```
+
+Or install it into an environment you control: `pip install novomcp`, then `novomcp`.
+
+To work on the engine itself, run it from a checkout:
+
+```bash
+git clone https://github.com/NovoMCP/novomcp.git
 cd novomcp/orchestrator
 python3.11 -m venv .venv && source .venv/bin/activate    # or whichever python 3.10+ binary you installed
 python -m pip install --upgrade pip
