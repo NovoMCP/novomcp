@@ -1,6 +1,6 @@
 # Contributing to NovoMCP
 
-Thanks for taking an interest. NovoMCP is a **reference-quality open-source project**, not a supported commercial product. The bar is: contributions that clearly improve the engine, its wrappers, or its documentation are welcome; there is no support commitment, and no promise that PRs will be reviewed on any particular timeline.
+Thanks for taking an interest. NovoMCP is a **reference-quality project with a source-available core**, not a supported commercial product. The bar is: contributions that clearly improve the engine, its wrappers, or its documentation are welcome; there is no support commitment, and no promise that PRs will be reviewed on any particular timeline.
 
 ## Where to start
 

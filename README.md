@@ -140,13 +140,13 @@ The spine (auth / metering / audit) is a runtime boundary, the same code runs st
 ## Licensing
 
 - **Top-level tree** (surfaces, wrappers, connectors, protocol docs), **Apache-2.0** (`LICENSE`)
-- **Orchestration core** (`orchestrator/mcp/`), **Business Source License 1.1** with a change date of 2029-07-12 to Apache-2.0 (`LICENSE.core`). Non-production use, self-hosting, and modification are permitted immediately.
-- **Pre-trained model weights** in companion repositories, **MIT**.
+- **Orchestration core** (`orchestrator/src/novomcp/mcp/`), **Business Source License 1.1** with a change date of 2029-07-12 to Apache-2.0 (`LICENSE.core`). Self-hosting, modification and production use are all permitted immediately; the one exception is offering the core to third parties as a hosted or embedded part of a paid product that competes with NovoMCP.
+- **Pre-trained model weights** in companion repositories, **MIT** unless a model's own page says otherwise. The optional pKa weights are for non-commercial use only.
 
 ## Contributing
 
 - **Issues + PRs welcome** on the public repo. See `.github/CONTRIBUTING.md` for the workflow.
-- **Support**: best-effort. This is a reference-quality open-source project; there is no support commitment.
+- **Support**: best-effort. This is a reference-quality project with a source-available core; there is no support commitment.
 - **Contribution attribution** goes in the `CHANGELOG` on each release.
 
 ## Reading further

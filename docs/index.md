@@ -75,14 +75,14 @@ None of these are required for the engine to run.
 ## Licensing
 
 - **Top-level tree** (surfaces, wrappers, connectors, protocol docs): **Apache-2.0** ([`LICENSE`](https://github.com/NovoMCP/novomcp/blob/main/LICENSE))
-- **Orchestration core** (`orchestrator/mcp/`): **Business Source License 1.1** with a change date of 2029-07-12 to Apache-2.0 ([`LICENSE.core`](https://github.com/NovoMCP/novomcp/blob/main/LICENSE.core)). Non-production use, self-hosting, and modification are permitted immediately.
-- **Pre-trained model weights** in companion repositories: **MIT**.
+- **Orchestration core** (`orchestrator/src/novomcp/mcp/`): **Business Source License 1.1** with a change date of 2029-07-12 to Apache-2.0 ([`LICENSE.core`](https://github.com/NovoMCP/novomcp/blob/main/LICENSE.core)). Self-hosting, modification and production use are all permitted immediately; the one exception is offering the core to third parties as a hosted or embedded part of a paid product that competes with NovoMCP.
+- **Pre-trained model weights** in companion repositories: **MIT** unless a model's own page says otherwise. The optional pKa weights are for non-commercial use only.
 
 ## Contributing
 
 - **Issues + PRs welcome** on the public repo. See [`CONTRIBUTING.md`](https://github.com/NovoMCP/novomcp/blob/main/.github/CONTRIBUTING.md) for the workflow.
 - **Discussions:** use GitHub Discussions for questions and design conversations.
-- **Support:** best-effort. NovoMCP is a reference-quality open-source project; there is no support commitment.
+- **Support:** best-effort. NovoMCP is a reference-quality project with a source-available core; there is no support commitment.
 
 ## Reading further
 
