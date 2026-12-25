@@ -33,6 +33,9 @@ RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+# License terms for the dashboard, and for the fonts bundled in .next/static.
+COPY --from=builder --chown=nextjs:nodejs /app/LICENSE /app/NOTICE ./
+COPY --from=builder --chown=nextjs:nodejs /app/app/fonts/LICENSE-*.txt ./licenses/
 
 USER nextjs
 EXPOSE 3000

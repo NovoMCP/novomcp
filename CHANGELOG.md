@@ -13,6 +13,7 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 
 ### Fixed
 - The `novomcp` package on PyPI and the engine's Docker image now include `LICENSE`, `LICENSE.core` and `NOTICE`; earlier ones shipped without them. `LICENSE` is now the full Apache-2.0 text, and the explanation of which code is under which license moved to `NOTICE`. License terms are unchanged.
+- The dashboard's Docker image now includes `LICENSE`, `NOTICE` and the license texts of its bundled fonts.
 - Databricks queries now use the `?` placeholder the current `databricks-sql-connector` expects.
 - The pull pipeline no longer fails when a row has no exclusion reason.
 
