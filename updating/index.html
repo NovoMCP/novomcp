@@ -2396,10 +2396,10 @@
 <p><strong>None of these are required</strong> — they're conveniences layered on top of the git-clone and docker-compose paths that already work today.</p>
 <p>If someone asks "will you dockerize it?" — yes, both ways: docker-compose builds the engine locally, and a prebuilt image is published to GHCR on every release (<code>docker pull ghcr.io/novomcp/novomcp:latest</code>), which skips the local build.</p>
 <p>If someone asks "is there a PyPI package?" — yes, <code>pip install novomcp</code> (git clone also works).</p>
-<p>If someone asks "is there a CLI?" — <code>novo</code> is on the roadmap (targeted v1.4.5); for now the MCP interface (any MCP-compatible AI assistant) or the REST API are the two "call it programmatically" paths.</p>
+<p>If someone asks "is there a CLI?" — <code>novo</code> is on the roadmap; for now the MCP interface (any MCP-compatible AI assistant) or the REST API are the two "call it programmatically" paths.</p>
 <h2 id="how-updates-work">How updates work<a class="headerlink" href="#how-updates-work" title="Permanent link">&para;</a></h2>
 <p>New versions ship weekly. Your install tells you when there's a new one — check the boot log for a line like:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>NovoMCP v1.4.3 running. A newer release is available: https://github.com/NovoMCP/novomcp/releases/latest
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>NovoMCP v2.0.0 running. A newer release is available: https://github.com/NovoMCP/novomcp/releases/latest
 </span></code></pre></div>
 <p>You can also ask the engine at any time via any MCP client:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Using NovoMCP, check for updates.
@@ -2432,7 +2432,7 @@
 </span></code></pre></div>
 <h2 id="after-an-update">After an update<a class="headerlink" href="#after-an-update" title="Permanent link">&para;</a></h2>
 <p>On the first boot after an upgrade, you'll see:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>NovoMCP upgraded from v1.4.2 → v1.4.3. Release notes: https://github.com/NovoMCP/novomcp/blob/main/docs/changelog.md
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>NovoMCP upgraded from v1.4.3 → v2.0.0. Release notes: https://github.com/NovoMCP/novomcp/blob/main/docs/changelog.md
 </span></code></pre></div>
 <p>Then follow the changelog link to read what changed.</p>
 <h2 id="announcement-channels">Announcement channels<a class="headerlink" href="#announcement-channels" title="Permanent link">&para;</a></h2>

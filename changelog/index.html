@@ -1924,21 +1924,52 @@
 <h1 id="changelog_1">Changelog<a class="headerlink" href="#changelog_1" title="Permanent link">&para;</a></h1>
 <p>All notable changes to NovoMCP are recorded here. The format is <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> and this project follows <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="unreleased"><a href="https://github.com/NovoMCP/novomcp/compare/v1.2.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h2 id="200-2026-12-25">[2.0.0] - 2026-12-25<a class="headerlink" href="#200-2026-12-25" title="Permanent link">&para;</a></h2>
+<h3 id="upgrading-from-143">Upgrading from 1.4.3<a class="headerlink" href="#upgrading-from-143" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Reaching the engine from another machine:</strong> set <code>NOVOMCP_HOST=0.0.0.0</code> first. Outside Docker, the engine now listens only on the machine it runs on.</li>
+<li><strong>Renamed settings, with no fallback:</strong> <code>GROMACS_URL</code> is now <code>GROMACS_MD_URL</code>, <code>LEAD_OPT_URL</code> is <code>LEAD_OPTIMIZATION_URL</code>, and <code>MOLMIM_URL</code> is <code>MOLMIM_OPTIMIZER_URL</code>. The docs already used the new names.</li>
+<li><strong>Custom spine modules:</strong> <code>CreditMeter</code> is now <code>UsageMeter</code>. A <code>spine_custom</code> module has to provide a class with that name.</li>
+<li><strong>Reading the audit log or tool results from code:</strong> the credit fields are gone from both.</li>
+<li><strong><code>predict_clinical_outcomes</code> is removed.</strong></li>
+</ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li>Web dashboard for a self-hosted engine: service status, a Connections page for keys and service URLs, a molecule profile page, and settings. <code>docker compose up</code> starts it with the engine, and it is published as <code>ghcr.io/novomcp/web</code>.</li>
+<li>Activity page: every tool call with its inputs and outcome, search and filters, CSV or raw log download, and a timeline for each run. The local audit log now records the arguments and a short result; values that look like secrets are redacted.</li>
 <li>Snowflake and Databricks on a self-hosted install. Save a connection on the dashboard's Connections page and the engine lists <code>push_to_destination</code> (results or a run's audit trail to a table, created if missing) and <code>pull_from_source</code> (read a table, run tools over each SMILES, optionally push the enriched rows back). The Activity page gets <strong>Send to warehouse</strong> for filtered calls or one run. Exports and pipelines are recorded in the local audit log; nothing is metered.</li>
+<li>Novo Station: run the engine, dashboard and compute services on a DGX Spark with <code>compose.spark.yml</code>.</li>
+<li>Published engine image, <code>ghcr.io/novomcp/novomcp</code>, for amd64 and arm64.</li>
+<li><code>run_materials_ag</code> (<code>mgm &lt;application&gt;</code>): a guided screening protocol for OLED, electrolyte and catalyst materials. Without the QM and NNP services it returns a setup guide.</li>
+<li><code>search_literature</code> works with no key, using PubMed. With Pinecone configured, the semantic index is tried first.</li>
+<li><code>target_discovery</code>, <code>validate_target</code> and <code>stratify_patients</code> can read a local SQLite data pack instead of a database server.</li>
+<li>Request traces to any OpenTelemetry (OTLP) backend, off by default.</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>The engine now listens on <code>127.0.0.1</code> by default instead of <code>0.0.0.0</code>.</strong> Local mode asks for no credentials, so a plain <code>novomcp</code> start is now reachable only from the same machine. If other machines connect to an engine you run outside Docker, set <code>NOVOMCP_HOST=0.0.0.0</code> before upgrading and put it behind a firewall. The published Docker image sets this itself, so <code>docker run -p 8018:8018</code> works as before. The dashboard's dev server (<code>npm run dev</code>) also binds <code>127.0.0.1</code> now. (#142)</li>
 <li>The minimum MDAnalysis version is now 2.8.0, up from 2.7.0. PyPI labels 2.7.0 as GPLv3+ and 2.8.0 onward as LGPLv3+. A fresh install already picks a newer version; an environment pinned to 2.7.0 has to upgrade.</li>
+<li>The self-hosted engine has no credits or tiers. Every tool is available to every caller, and nothing is metered.</li>
+<li>A bare install lists 18 of the 69 tools; the rest appear as you configure services. <code>save_funnel_stage</code>, <code>get_funnel_audit</code> and <code>list_funnels</code> now work locally.</li>
+<li><code>check_compliance</code> calls an optional external service set with <code>NOVOMCP_COMPLIANCE_URL</code>.</li>
+<li><code>analyze_admet_trajectory</code> decides whether an endpoint moved relative to that endpoint's own spread, instead of one fixed threshold, and no longer labels a series FROZEN when its late half swings out and back. Some labels will differ from 1.4.3.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
+<li><code>screen_library</code> counted every molecule outside the corpus as free of structural alerts. Novel molecules now get the PAINS/BRENK screen, so earlier <code>alert_free</code> counts may have been too high. (#151)</li>
+<li><code>get_molecule_profile</code> returned success for a molecule it could not read. It now fails with the reason. (#150)</li>
+<li>pKa results described some acids as bases and some bases as acids. The wording now follows the ionizable group. (#110)</li>
+<li>Molecular dynamics on a local engine runs without Kubernetes, reports a refused system at submission, and can be polled and cancelled from an MCP client.</li>
+<li><code>get_job_status</code> marks its times as UTC and says when a running job should finish.</li>
+<li>MCP clients are told the engine's real version, and the <code>changelog</code> resource lists this project's releases. Both said 2.7.0. (#149)</li>
 <li>The <code>novomcp</code> package on PyPI and the engine's Docker image now include <code>LICENSE</code>, <code>LICENSE.core</code> and <code>NOTICE</code>; earlier ones shipped without them. <code>LICENSE</code> is now the full Apache-2.0 text, and the explanation of which code is under which license moved to <code>NOTICE</code>. License terms are unchanged.</li>
 <li>The dashboard's Docker image now includes <code>LICENSE</code>, <code>NOTICE</code> and the license texts of its bundled fonts.</li>
 <li>Databricks queries now use the <code>?</code> placeholder the current <code>databricks-sql-connector</code> expects.</li>
 <li>The pull pipeline no longer fails when a row has no exclusion reason.</li>
+</ul>
+<h3 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The dashboard's local API rejects changes sent from other websites, and <code>~/.novo</code> is created readable only by its owner.</li>
 </ul>
 <h2 id="143-2026-08-03">[1.4.3] - 2026-08-03<a class="headerlink" href="#143-2026-08-03" title="Permanent link">&para;</a></h2>
 <h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
