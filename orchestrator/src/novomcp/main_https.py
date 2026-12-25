@@ -1512,10 +1512,12 @@ def main():
     """
     uvicorn.run(
         app,
-        # Default 0.0.0.0 so a Docker/compose container is reachable via its
-        # published port. On a bare-metal self-host, set NOVOMCP_HOST=127.0.0.1
-        # to bind loopback-only so nothing on the LAN can reach the engine.
-        host=os.getenv("NOVOMCP_HOST", "0.0.0.0"),
+        # Local mode asks for no credentials, so the default is loopback-only:
+        # nothing on the LAN can reach the engine unless you say so. Containers
+        # set NOVOMCP_HOST=0.0.0.0 (see orchestrator/Dockerfile) to be
+        # reachable via their published port; do the same on a host you mean to
+        # expose, and put it behind a firewall when you do.
+        host=os.getenv("NOVOMCP_HOST", "127.0.0.1"),
         port=PORT,
         log_level=os.getenv("LOG_LEVEL", "info").lower()
     )
