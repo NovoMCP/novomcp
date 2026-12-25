@@ -2425,8 +2425,10 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/novomcp/novomcp:latest
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>docker<span class="w"> </span>restart<span class="w"> </span>novomcp<span class="w">   </span><span class="c1"># or however your compose/k8s manifest names it</span>
 </span></code></pre></div>
-<p>Tags: <code>:latest</code> tracks <code>main</code>; <code>:sha-&lt;short&gt;</code> pins an exact <code>main</code> build; <code>:vX.Y.Z</code>
-(plus the moving <code>:X.Y</code> and <code>:X</code>) are published on each release tag.</p>
+<p>Tags: <code>:latest</code> tracks <code>main</code>; <code>:sha-&lt;short&gt;</code> pins an exact <code>main</code> build; <code>:X.Y.Z</code>
+(plus the moving <code>:X.Y</code> and <code>:X</code>) are published on each release tag. The version
+tags carry no leading <code>v</code> — the release is tagged <code>v2.0.0</code> in git, but the image
+is <code>ghcr.io/novomcp/novomcp:2.0.0</code>.</p>
 <h3 id="homebrew-later">Homebrew (later)<a class="headerlink" href="#homebrew-later" title="Permanent link">&para;</a></h3>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>brew<span class="w"> </span>upgrade<span class="w"> </span>novomcp
 </span></code></pre></div>
