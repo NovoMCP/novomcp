@@ -14,7 +14,14 @@ Thanks for taking an interest. NovoMCP is a **reference-quality open-source proj
 1. Fork the public repo.
 2. Create a topic branch off `main`.
 3. Make your change. Keep it focused, one PR = one thing.
-4. Run the smoke test locally (`python orchestrator/main_https.py` boots and answers a request).
+4. Run the tests and the smoke check locally:
+
+    ```bash
+    cd orchestrator
+    pip install pytest pytest-asyncio -r src/novomcp/analysis/requirements.txt
+    pytest -q                     # the suite CI runs
+    python main_https.py          # boots and answers a request
+    ```
 5. Open a PR against `main`. Describe *what* changed and *why*.
 
 ## What we look for in a PR
@@ -26,7 +33,7 @@ Thanks for taking an interest. NovoMCP is a **reference-quality open-source proj
 
 ## Attribution
 
-Merged PRs get credited in the `CHANGELOG` for the next release. Contributors also land in the top-level `CONTRIBUTORS` file.
+Merged PRs get credited in the `CHANGELOG` for the next release, and contributors land in the top-level [`CONTRIBUTORS`](../CONTRIBUTORS.md) file.
 
 ## Licensing your contributions
 
