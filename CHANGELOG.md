@@ -7,6 +7,9 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 ### Added
 - Snowflake and Databricks on a self-hosted install. Save a connection on the dashboard's Connections page and the engine lists `push_to_destination` (results or a run's audit trail to a table, created if missing) and `pull_from_source` (read a table, run tools over each SMILES, optionally push the enriched rows back). The Activity page gets **Send to warehouse** for filtered calls or one run. Exports and pipelines are recorded in the local audit log; nothing is metered.
 
+### Changed
+- **The engine now listens on `127.0.0.1` by default instead of `0.0.0.0`.** Local mode asks for no credentials, so a plain `novomcp` start is now reachable only from the same machine. If other machines connect to an engine you run outside Docker, set `NOVOMCP_HOST=0.0.0.0` before upgrading and put it behind a firewall. The published Docker image sets this itself, so `docker run -p 8018:8018` works as before. The dashboard's dev server (`npm run dev`) also binds `127.0.0.1` now. (#142)
+
 ### Fixed
 - Databricks queries now use the `?` placeholder the current `databricks-sql-connector` expects.
 - The pull pipeline no longer fails when a row has no exclusion reason.
