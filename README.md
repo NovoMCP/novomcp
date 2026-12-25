@@ -6,7 +6,7 @@ NovoMCP is an agent-callable engine that exposes molecular intelligence, cheminf
 
 One engine. Two domains. Four surfaces.
 
-- **Surfaces:** `novo` CLI, MCP connector, REST API, Workbench (desktop + web), Next.js dashboard.
+- **Surfaces:** MCP connector, REST API, Workbench (desktop + web), Next.js dashboard.
 - **Wrappers over open compute:** RDKit, GROMACS, AutoDock-GPU, OpenFold, Chai, Boltz, Gnina, xTB, ANI-2x, AIMNet2, MACE.
 - **Governance:** every tool call carries a `funnel_id` and lands in a pluggable audit sink. Local mode writes JSON-lines to `~/.novo/audit.jsonl`; hosted mode writes to a certified audit service.
 
@@ -110,7 +110,6 @@ Setting any of `NOVO_AUTH` / `NOVO_METER` / `NOVO_AUDIT` to `custom` loads imple
 
 Every surface is a thin backend-configurable client. Point it at a local engine (default) or a hosted one (with a key).
 
-- **`novo` CLI**, `npm i -g @novomcp/novo`, deterministic, scriptable commands (`novo dock ...`, `novo funnel run`)
 - **MCP connector**, usable from Claude, Gemini, Cursor, Zed, or any MCP-compatible client
 - **REST API**, `POST /v1/tools/{name}` with a curated OpenAPI at `/v1/openapi.json`
 - **Workbench** (desktop + web), visual funnel viewer, structure visualization, live tool execution
