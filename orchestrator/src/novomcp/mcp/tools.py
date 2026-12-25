@@ -3964,7 +3964,7 @@ class MCPToolExecutor:
         )
 
         # Version info for tool suggestions
-        self.platform_version = "2.7.0"
+        self.platform_version = ENGINE_VERSION
         self.tools_updated = "2026-03-19T00:00:00Z"
 
     def _tool_suggestion(self, tool_name: str, reason: str) -> Dict[str, Any]:
