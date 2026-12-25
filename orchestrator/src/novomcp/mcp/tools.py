@@ -4891,6 +4891,11 @@ class MCPToolExecutor:
                 props = await props_task
                 admet_result = None
 
+            # An unreadable SMILES is a failed call, not a successful profile
+            # carrying an error inside properties: MCP clients read success.
+            if isinstance(props, dict) and "error" in props:
+                return ToolResult(success=False, error=props["error"])
+
             # Extract ADMET data from predict_admet result (exclude raw/duplicate fields to keep response compact)
             admet_data = None
             admet_available = False
