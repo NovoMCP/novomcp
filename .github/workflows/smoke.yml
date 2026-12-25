@@ -160,6 +160,10 @@ jobs:
           for f in LICENSE LICENSE.core NOTICE; do
             cmp "$f" "orchestrator/$f" || { echo "::error::orchestrator/$f differs from $f - copy the root file over it"; exit 1; }
           done
+          # The web image carries no core code, so it needs no LICENSE.core.
+          for f in LICENSE NOTICE; do
+            cmp "$f" "frontend-nextjs/$f" || { echo "::error::frontend-nextjs/$f differs from $f - copy the root file over it"; exit 1; }
+          done
 
   analysis-tests:
     # Exercises the optional analysis/ modules (trajectory_diagnostic) and validates
