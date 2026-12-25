@@ -28,7 +28,7 @@ Thanks for taking an interest. NovoMCP is a **reference-quality project with a s
 
 - **Passes CI.** No linter or test breakage.
 - **Stays self-contained.** PRs that add hooks or dependencies on external hosted services (rather than the local engine) will be closed. If your idea only works against a hosted backend, it belongs elsewhere.
-- **Preserves the seam.** The `AuthGate` / `CreditMeter` / `AuditSink` interfaces in `orchestrator/src/novomcp/mcp/spine.py` are the engine's extension points. Changing them requires a discussion in an issue first.
+- **Preserves the seam.** The `AuthGate` / `UsageMeter` / `AuditSink` interfaces in `orchestrator/src/novomcp/mcp/spine.py` are the engine's extension points. Changing them requires a discussion in an issue first.
 - **Documents its own reasoning.** Non-obvious code gets a one-line comment explaining *why*, not *what*.
 
 ## Attribution
