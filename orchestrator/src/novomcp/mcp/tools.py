@@ -42,6 +42,7 @@ from novomcp.version import __version__ as ENGINE_VERSION
 from novomcp_tools.chem import (
     compute_properties as _lite_compute_properties,
     compute_sa_score as _lite_compute_sa_score,
+    structural_alerts as _lite_structural_alerts,
 )
 from novomcp_tools import search as _lite_search
 
@@ -4906,6 +4907,11 @@ class MCPToolExecutor:
                 }
                 admet_available = True
 
+            # PAINS/BRENK screen in-process, so a novel molecule carries alerts
+            # too. Without it screen_library counted every novel molecule as
+            # alert-free, because only known molecules had the key.
+            _alerts = _lite_structural_alerts(smiles)
+
             return ToolResult(
                 success=True,
                 data={
@@ -4913,6 +4919,7 @@ class MCPToolExecutor:
                     "source": "computed+admet" if include_admet else "computed",
                     "in_database": False,
                     "properties": props,
+                    "structural_alerts": _alerts,
                     "admet": admet_data,
                     "admet_available": admet_available,
                 },
@@ -9438,7 +9445,13 @@ class MCPToolExecutor:
         # Phase 3: stats (known/novel + structural-alert presence).
         def _has_alerts(entry: Dict[str, Any]) -> bool:
             sa = entry.get("structural_alerts", {}) or {}
-            return bool(sa.get("has_structural_alerts") or sa.get("has_pains"))
+            # Known molecules carry the corpus flags; novel ones carry the
+            # in-process PAINS/BRENK screen, which reports a count.
+            return bool(
+                sa.get("has_structural_alerts")
+                or sa.get("has_pains")
+                or sa.get("alert_count")
+            )
 
         for entry in results:
             if entry.get("error"):
