@@ -8,6 +8,18 @@ Licensing:
     Business Source License 1.1 with a change date of 2029-07-12 to Apache-2.0
     (see LICENSE.core).
 
+Apache-2.0 covers most of the repository: the tool wrappers (chem-props,
+autodock-gpu, gromacs-md, openfold3, novomcp-qm, novomcp-nnp, and other thin
+adapters over open primitives), the surfaces (frontend, Workbench, CLI,
+connectors), the protocol / schemas, the audit capability, and the training
+recipes.
+
+The novel orchestration core (the tool registry, funnel scaffolding, and
+agent-loop engine) is the `orchestrator/src/novomcp/mcp/` package minus its
+own wrappers in `connectors/`. Its separate license protects against
+cloud-provider re-hosting of the core while the project establishes itself,
+and converts to Apache-2.0 on the change date.
+
 This product wraps or interacts with the following open-source components,
 each governed by its own license:
 

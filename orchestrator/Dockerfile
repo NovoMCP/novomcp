@@ -21,6 +21,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # The engine lives under src/novomcp/; main_https.py is a shim that puts src on
 # the path, so `python main_https.py` boots the package the same as a checkout.
 COPY main_https.py ./
+# Every copy of the engine carries its license terms.
+COPY LICENSE LICENSE.core NOTICE ./
 COPY src ./src/
 # Optional runtime assets (a curated openapi.json and a ui-apps directory) are
 # NOT shipped in OSS and are not copied here: the engine generates the OpenAPI
