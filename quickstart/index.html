@@ -2358,7 +2358,7 @@
 <p>Boot the NovoMCP engine locally in about 2 minutes. No API keys, nothing to provision — it runs on your hardware.</p>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Python 3.10 or later.</strong> Python 3.9 hit end-of-life October 2025; several transitive deps require 3.10+.</li>
+<li><strong>Python 3.10, 3.11 or 3.12</strong> — 3.11 or 3.12 recommended. Python 3.9 hit end-of-life October 2025, and the pinned <code>numpy</code>/<code>rdkit</code> publish no wheels for 3.13 or 3.14, so those versions need a C compiler and a long source build.</li>
 </ul>
 <p>Check what you have:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python3<span class="w"> </span>--version
