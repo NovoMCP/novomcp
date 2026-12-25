@@ -2322,7 +2322,7 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NOVO_AUDIT</span><span class="o">=</span>custom
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># and provide a spine_custom module implementing AuditSink</span>
 </span></code></pre></div>
-<p>See <a href="https://github.com/NovoMCP/novomcp/blob/main/orchestrator/mcp/spine.py"><code>orchestrator/mcp/spine.py</code></a> for the interfaces.</p>
+<p>See <a href="https://github.com/NovoMCP/novomcp/blob/main/orchestrator/src/novomcp/mcp/spine.py"><code>orchestrator/src/novomcp/mcp/spine.py</code></a> for the interfaces.</p>
 <p>Without either, the tools return clean <code>requires a funnel-persistence backend</code> errors. Raw tool calls still audit to <code>~/.novo/audit.jsonl</code>.</p>
 <h3 id="compliance-service-generic-hook">Compliance service (generic hook)<a class="headerlink" href="#compliance-service-generic-hook" title="Permanent link">&para;</a></h3>
 <p>The tool that consults it: <code>check_compliance</code>.</p>
