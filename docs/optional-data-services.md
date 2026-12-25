@@ -80,7 +80,7 @@ export NOVO_AUDIT=custom
 # and provide a spine_custom module implementing AuditSink
 ```
 
-See [`orchestrator/mcp/spine.py`](https://github.com/NovoMCP/novomcp/blob/main/orchestrator/mcp/spine.py) for the interfaces.
+See [`orchestrator/src/novomcp/mcp/spine.py`](https://github.com/NovoMCP/novomcp/blob/main/orchestrator/src/novomcp/mcp/spine.py) for the interfaces.
 
 Without either, the tools return clean `requires a funnel-persistence backend` errors. Raw tool calls still audit to `~/.novo/audit.jsonl`.
 

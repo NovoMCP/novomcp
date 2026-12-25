@@ -50,7 +50,7 @@ Content-Type: application/json
 | Hosted | real `nmcp_*` (core) or `ncmcp_*` (compute) keys | usage ledger via managed backend | Aurora + retention |
 | Custom | your own `AuthGate` implementation | your own `UsageMeter` | your own `AuditSink` |
 
-Set `NOVO_AUTH=custom` and provide a `spine_custom` module implementing the three protocols. See [`orchestrator/mcp/spine.py`](https://github.com/NovoMCP/novomcp/blob/main/orchestrator/mcp/spine.py) for the interfaces.
+Set `NOVO_AUTH=custom` and provide a `spine_custom` module implementing the three protocols. See [`orchestrator/src/novomcp/mcp/spine.py`](https://github.com/NovoMCP/novomcp/blob/main/orchestrator/src/novomcp/mcp/spine.py) for the interfaces.
 
 ## MCP JSON-RPC
 
