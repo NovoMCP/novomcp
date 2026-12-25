@@ -26,6 +26,7 @@ from fastapi.responses import JSONResponse, FileResponse
 import uuid
 import httpx
 
+from novomcp.version import __version__ as ENGINE_VERSION
 from .tools import MCP_TOOLS, MCP_RESOURCES, MCP_RESOURCE_DATA, MCP_PROMPTS, MCP_PROMPT_TEMPLATES, MCPToolExecutor, visible_tools, visible_prompts, host_is_compute, is_tool_visible, host_is_rest_api, rest_tool_visible, is_tool_locally_available
 from .auth import MCPUser, UserTier, validate_via_spine
 from .rate_limiter import MCPRateLimiter, RateLimitResult
@@ -683,7 +684,7 @@ async def _handle_initialize(params: Dict[str, Any]) -> Dict[str, Any]:
         },
         "serverInfo": {
             "name": "NovoMCP",
-            "version": "2.7.0"
+            "version": ENGINE_VERSION
         },
         "instructions": SERVER_INSTRUCTIONS,
     }
