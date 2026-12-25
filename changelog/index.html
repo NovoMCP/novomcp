@@ -1931,6 +1931,7 @@
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>The engine now listens on <code>127.0.0.1</code> by default instead of <code>0.0.0.0</code>.</strong> Local mode asks for no credentials, so a plain <code>novomcp</code> start is now reachable only from the same machine. If other machines connect to an engine you run outside Docker, set <code>NOVOMCP_HOST=0.0.0.0</code> before upgrading and put it behind a firewall. The published Docker image sets this itself, so <code>docker run -p 8018:8018</code> works as before. The dashboard's dev server (<code>npm run dev</code>) also binds <code>127.0.0.1</code> now. (#142)</li>
+<li>The minimum MDAnalysis version is now 2.8.0, up from 2.7.0. PyPI labels 2.7.0 as GPLv3+ and 2.8.0 onward as LGPLv3+. A fresh install already picks a newer version; an environment pinned to 2.7.0 has to upgrade.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
