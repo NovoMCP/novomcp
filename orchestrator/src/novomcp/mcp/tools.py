@@ -3411,7 +3411,7 @@ MCP_RESOURCE_DATA = {
         "full_changelog": "https://github.com/NovoMCP/novomcp/blob/main/CHANGELOG.md",
         "recent_changes": [
             {
-                "version": "1.5.0",
+                "version": "2.0.0",
                 "date": "2026-12-25",
                 "changes": [
                     "The engine listens on 127.0.0.1 by default; set NOVOMCP_HOST=0.0.0.0 to accept other machines",

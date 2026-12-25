@@ -4,7 +4,7 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 
 ## [Unreleased]
 
-## [1.5.0] - 2026-12-25
+## [2.0.0] - 2026-12-25
 
 ### Upgrading from 1.4.3
 - **Reaching the engine from another machine:** set `NOVOMCP_HOST=0.0.0.0` first. Outside Docker, the engine now listens only on the machine it runs on.
