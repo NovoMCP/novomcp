@@ -9,7 +9,7 @@ Once the engine is running locally on `http://localhost:8018`, any MCP-compatibl
 NovoMCP speaks MCP over two transports, and clients differ in which they accept:
 
 - **HTTP — the full engine on `:8018`.** All 69 tools. Clients that speak MCP over HTTP (Cursor, Codex, ChatGPT connectors) point straight at `http://localhost:8018/mcp/`. Clients that only accept a stdio *command* (Claude Desktop, Zed) reach the HTTP engine through the tiny `npx mcp-remote` bridge shown in those sections.
-- **stdio — a command the client spawns.** Zero networking; the client runs a local process and talks over stdin/stdout. If you installed `novomcp-lite` (the Apache-licensed chem + search subset, `pip install novomcp-lite`), its `novomcp-lite` command *is* a stdio MCP server — drop it into any command-based client (Claude Desktop, Zed, Codex) with no bridge. It exposes a subset of the 69 tools, so it's the fastest start, not the full surface.
+- **stdio — a command the client spawns.** Zero networking; the client runs a local process and talks over stdin/stdout. If you installed `novomcp-lite` (the Apache-licensed chem + search subset, `pip install "novomcp-lite[mcp]"` — the `[mcp]` extra is what makes it a server a client can start), its `novomcp-lite` command *is* a stdio MCP server — drop it into any command-based client (Claude Desktop, Zed, Codex) with no bridge. It exposes a subset of the 69 tools, so it's the fastest start, not the full surface.
 
 Rule of thumb: **want all 69 tools → the HTTP engine** (directly or via `mcp-remote`); **want the quickest start → the `novomcp-lite` command.**
 
@@ -138,10 +138,12 @@ In the terminal running the engine, you should see an incoming request when Clau
 ### 4. Try a real query
 
 ```
-Using NovoMCP, get me the ADMET properties of aspirin
+Using NovoMCP, profile this molecule: CC(=O)Oc1ccccc1C(=O)O
 ```
 
-Claude picks a tool (usually `get_molecule_profile` or `predict_admet`), calls it, and returns the results.
+Claude calls `get_molecule_profile` and returns molecular weight, LogP, TPSA, QED, Lipinski and structural alerts — all computed locally by RDKit, with nothing else to configure.
+
+Ask for ADMET (`predict_admet`) once you have wired the ADMET service; until then the tool is not in the list. See [Deploying services](deploying-services/README.md).
 
 For autonomous discovery-funnel mode:
 
@@ -149,7 +151,7 @@ For autonomous discovery-funnel mode:
 agm glioblastoma
 ```
 
-Claude calls `run_novo_ag(disease="glioblastoma")` and starts executing the 11-stage discovery protocol.
+Claude calls `run_novo_ag(disease="glioblastoma")`. With the compute stack wired it runs the 11-stage discovery protocol; on a bare install it returns a setup guide naming the services the funnel needs.
 
 ---
 
@@ -211,7 +213,7 @@ Zed's `context_servers` run **stdio** MCP servers (a command Zed spawns), so rea
 }
 ```
 
-Zed restarts the context server automatically on save — no editor restart needed. If you installed `novomcp-lite`, skip the bridge and set `"path": "novomcp-lite"` (drop the `args`) for the chem + search subset.
+Zed restarts the context server automatically on save — no editor restart needed. If you installed `novomcp-lite[mcp]`, skip the bridge and set `"path": "novomcp-lite"` (drop the `args`) for the chem + search subset.
 
 ---
 
@@ -234,6 +236,8 @@ export NOVOMCP_TOKEN=x
 ```
 
 ### The `novomcp-lite` command (stdio subset, no HTTP)
+
+Install it with the `[mcp]` extra first — `pip install "novomcp-lite[mcp]"` — or the client starts a command that exits with `ModuleNotFoundError: No module named 'mcp'`.
 
 ```toml
 [mcp_servers.novomcp-lite]
