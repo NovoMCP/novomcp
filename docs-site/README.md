@@ -1,6 +1,6 @@
 # docs-site
 
-The Next.js site meant to replace the MkDocs build of [docs.novomcp.com](https://docs.novomcp.com), with a chat that answers from the docs.
+The site behind [docs.novomcp.com](https://docs.novomcp.com), with a chat that answers from the docs. It is built from `../docs` and deployed by Vercel; the MkDocs build it replaced was retired on 2026-12-26.
 
 The Markdown in [`../docs`](../docs) stays the source for both. `scripts/sync.mjs` converts it into `content/` at every build, so edit pages in `../docs` and never in `content/`. A new page also needs a line in `lib/nav.json`; the build stops with a message if it is missing.
 
@@ -16,7 +16,7 @@ Restart `npm run dev` after editing `../docs`. The chat is off by default, see [
 | Command | What it does |
 |---|---|
 | `npm run build` | Converts the docs and builds the site |
-| `npm run check-links` | Checks the build: every address and heading link of the MkDocs site, and every internal link |
+| `npm run check-links` | Checks the build: every address and heading link of the old MkDocs site, and every internal link |
 | `npm run type-check` | Checks the TypeScript |
 | `npm run test-chat -- <model>` | Asks a model the 40 questions in `tests/chat-questions.ts` and checks the answers. Needs a key and is billed |
 
