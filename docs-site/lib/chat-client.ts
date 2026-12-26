@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import OpenAI from 'openai';
-import { buildQuestion, buildSystem, type ChatMessage } from './chat.ts';
+import { buildQuestion, buildRules, buildSections, type ChatMessage } from './chat.ts';
 import type { CorpusPage } from './corpus.ts';
 
 /** Why an answer ended. Anything but "end" is explained to the visitor. */
@@ -69,8 +69,11 @@ function anthropic(model: string, apiKey: string): Connection {
           max_tokens: 6000, // includes the model's thinking
           thinking: { type: 'adaptive' },
           output_config: { effort: 'low' },
-          // The same on every request, so it is cached.
-          system: [{ type: 'text', text: buildSystem(corpus), cache_control: { type: 'ephemeral' } }],
+          system: [
+            // The same on every request, so it is cached.
+            { type: 'text', text: buildRules(corpus), cache_control: { type: 'ephemeral' } },
+            { type: 'text', text: buildSections(corpus, messages, page) },
+          ],
           messages: buildQuestion(messages, page),
         },
         { signal, maxRetries: retries },
@@ -97,7 +100,10 @@ function openaiFormat(model: string, apiKey: string, baseURL?: string, reportUsa
           // OpenAI's newer models only know the first name, other servers only the second.
           // 4,000 is the most that Cohere's smaller models accept.
           ...(baseURL ? { max_tokens: 4000 } : { max_completion_tokens: 4000 }),
-          messages: [{ role: 'system', content: buildSystem(corpus) }, ...buildQuestion(messages, page)],
+          messages: [
+            { role: 'system', content: `${buildRules(corpus)}\n\n${buildSections(corpus, messages, page)}` },
+            ...buildQuestion(messages, page),
+          ],
           stream: true,
           // Not every compatible server accepts this setting.
           ...(reportUsage && { stream_options: { include_usage: true } }),

@@ -9,6 +9,7 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { buildSections } from '../lib/chat.ts';
 import { connect } from '../lib/chat-client.ts';
 import type { CorpusPage } from '../lib/corpus.ts';
 import { questions as allQuestions, type Question } from './chat-questions.ts';
@@ -24,6 +25,12 @@ if (!questions.length) throw new Error(`No question matches ${only}`);
 const unknown = allQuestions.flatMap((q) => [...(q.links ?? []), ...(q.page ? [q.page] : [])]).filter((url) => !addresses.has(url));
 if (unknown.length) throw new Error(`Questions name pages that do not exist: ${unknown.join(', ')}`);
 console.log(`${questions.length} questions, every page they name exists`);
+const missed = questions.filter((q) => {
+  const sent = buildSections(corpus, [{ role: 'user', content: q.ask }], corpus.find((p) => p.url === q.page));
+  return q.links && !q.links.some((url) => sent.includes(`<page address="${url}"`));
+});
+if (missed.length) throw new Error(`The sections sent leave out the page that answers: ${missed.map((q) => q.ask).join(' | ')}`);
+console.log('The sections sent include a page that answers each of them');
 if (args.includes('--check')) process.exit(0);
 
 function judge(q: Question, answer: string, stop: string) {

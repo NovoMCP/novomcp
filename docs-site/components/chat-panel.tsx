@@ -20,6 +20,7 @@ const PROBLEMS: Record<string, string> = {
   invalid: 'That question could not be sent. Shorten it, or start a new chat.',
   busy: 'The chat is busy. Try again in a minute.',
   limit: 'You have reached the limit of 10 questions in 10 minutes. Try again shortly.',
+  day: 'The chat has reached its limit for today. Search still works on every page.',
   paused: 'The chat is paused because its budget has run out. Search still works on every page.',
   unavailable: 'The chat is not available right now. Search still works on every page.',
   refusal: 'The model declined to answer that. Try asking about the NovoMCP tool or setting you need.',

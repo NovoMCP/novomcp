@@ -34,7 +34,7 @@ The chat is off, and its button hidden, until both of these are set. Set them as
 | OpenAI | `DOCS_CHAT_PROVIDER=openai`, `DOCS_CHAT_API_KEY` and `DOCS_CHAT_MODEL` |
 | Any other server that speaks the OpenAI chat format, such as Ollama at `http://localhost:11434/v1` | `DOCS_CHAT_BASE_URL` and `DOCS_CHAT_MODEL`, and `DOCS_CHAT_API_KEY` if it needs one |
 
-`DOCS_CHAT_MODEL` picks another model, by the provider's own name for it. The docs take about 45,000 tokens and go out whole with each question, so the model needs a context window larger than that. If you run your own copy of the docs, use your own key.
+`DOCS_CHAT_MODEL` picks another model, by the provider's own name for it. Each question goes out with a list of all pages and the sections that match it best, about 8,000 tokens in all, so the model needs a context window larger than that. `lib/chat-context.ts` picks the sections by their words, without another service. If you run your own copy of the docs, use your own key.
 
 The rules the model follows are in `lib/chat.ts`. Answers can only link to these docs, novomcp.com and the NovoMCP repositories. The site keeps no record of questions or answers, but the provider handles them under its own terms.
 
@@ -47,5 +47,5 @@ The rules the model follows are in `lib/chat.ts`. Answers can only link to these
 1. Import the repository and set **Root Directory** to `docs-site`. Leave "Include files outside the root directory" on, because the build reads `../docs` and `../CHANGELOG.md`.
 2. Add the chat's variables for the **Preview** environment only. Production serves a public address, so add them there when the chat is ready for the public. Changes apply from the next deployment.
 3. Limit spending where the key comes from. When the money runs out, the chat says it is paused and the rest of the site keeps working.
-4. In **Firewall**, add a rule with the condition "@vercel/firewall", the rate limit ID `docs-chat`, and a fixed window of 10 requests in 600 seconds per IP address. Until the rule exists, each server instance only counts for itself.
+4. In **Firewall**, add a rule with the condition "@vercel/firewall", the rate limit ID `docs-chat`, and a fixed window of 10 requests in 600 seconds per IP address. Until the rule exists, only the site's own backstop in `lib/rate-limit.ts` applies: the same limit, 40 questions a day per IP address and 500 a day in all, counted by each server instance for itself.
 5. Turn on **Web Analytics** to count questions and ratings. Only the page and the rating are recorded, never the question or the answer.
