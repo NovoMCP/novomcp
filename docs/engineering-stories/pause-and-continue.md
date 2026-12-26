@@ -1,3 +1,7 @@
+---
+canonical: https://novomcp.com/news/pause-and-continue
+---
+
 # When to pause and when to continue
 
 *The fatigue discipline NovoMCP's results are produced under*

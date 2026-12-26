@@ -1,3 +1,7 @@
+---
+canonical: https://novomcp.com/news/server-side-tool-search
+---
+
 # Server-side tool search for a 68-tool MCP platform
 
 **Published:** April 23, 2026
