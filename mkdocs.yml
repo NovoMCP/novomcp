@@ -79,9 +79,12 @@ markdown_extensions:
 plugins:
   - search
 
+hooks:
+  - mkdocs_hooks.py
+
 nav:
   - Home: index.md
-  - "← novomcp.com": https://www.novomcp.com/
+  - "← novomcp.com": https://novomcp.com/
   - Quickstart: quickstart.md
   - Architecture: architecture.md
   - Use cases: use-cases.md

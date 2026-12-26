@@ -1,3 +1,7 @@
+---
+canonical: https://novomcp.com/news/bookkeeping-and-bookending
+---
+
 # Bookkeeping and bookending in the FEP layer
 
 *The free-energy design documents were reviewed against the standard NovoMCP applies to other methods. Three claims did not hold. None were in the numerics.*

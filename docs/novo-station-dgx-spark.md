@@ -2,7 +2,7 @@
 
 **Novo Station** is the NovoMCP engine's compute core — GPU compute included — running on one NVIDIA DGX Spark (GB10), with the web dashboard alongside it. You pull prebuilt images and run; you don't build anything. Computation runs on the box, and the engine itself needs no API key. Three default tools query public databases (ChEMBL, RCSB and bioRxiv), and compliance screening, if you add it, is called on the paid API at api.novomcp.com.
 
-The compute core ports in full: MACE / ANI-2x neural-network potentials, the NVIDIA ALCHEMI toolkit, GROMACS GPU molecular dynamics, AutoDock-GPU, xTB / CREST / sTDA, and the 31 ADMET models. (Structure prediction and the generative / free-energy paths aren't in this port — see the [field report](https://www.novomcp.com/news/what-actually-breaks-when-you-port-a-chemistry-stack-to-dgx-spark).)
+The compute core ports in full: MACE / ANI-2x neural-network potentials, the NVIDIA ALCHEMI toolkit, GROMACS GPU molecular dynamics, AutoDock-GPU, xTB / CREST / sTDA, and the 31 ADMET models. (Structure prediction and the generative / free-energy paths aren't in this port — see the [field report](https://novomcp.com/news/what-actually-breaks-when-you-port-a-chemistry-stack-to-dgx-spark).)
 
 !!! note "Image availability"
     Every image in the stack is published for arm64 and resolves automatically on the Spark — the engine, the dashboard (`web`), `chem-props`, `addie-models` and `novomcp-properties` as multi-arch `:latest`; the compiled GPU/native services (`novomcp-nnp`, `gromacs-md`, `autodock-gpu`, `novomcp-qm`) as the arm64 `:spark` tag.
@@ -108,7 +108,7 @@ Images were validated on NVIDIA GB10 (DGX Spark), CUDA 13.0, DGX OS (drivers 580
 
 ## Further reading
 
-- The full field report — what broke, why, and the recipe: [What actually breaks when you port a chemistry stack to DGX Spark](https://www.novomcp.com/news/what-actually-breaks-when-you-port-a-chemistry-stack-to-dgx-spark).
+- The full field report — what broke, why, and the recipe: [What actually breaks when you port a chemistry stack to DGX Spark](https://novomcp.com/news/what-actually-breaks-when-you-port-a-chemistry-stack-to-dgx-spark).
 - The reproducible MACE + GROMACS workload recipe, as a [DGX Spark playbook](https://github.com/NVIDIA/dgx-spark-playbooks).
 - Per-service setup and GPU requirements: [Deploying services](deploying-services/README.md).
 - Use the engine from PubChem pages or Word manuscripts with the [Chrome and Word add-ins](sideload-add-ins.md); an engine on a Spark across your network works with both.

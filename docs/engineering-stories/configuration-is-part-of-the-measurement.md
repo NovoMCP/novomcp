@@ -1,3 +1,7 @@
+---
+canonical: https://novomcp.com/news/configuration-is-part-of-the-measurement
+---
+
 # Configuration is part of the measurement
 
 *A trajectory diagnostic was validated on the production path. The three findings that carried the most weight were about how the measurement was configured, not about what it measured.*

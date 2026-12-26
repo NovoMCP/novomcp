@@ -1,3 +1,7 @@
+---
+canonical: https://novomcp.com/news/false-alarm-memory
+---
+
 # False-alarm resolution as institutional memory
 
 *The resolution of a false alarm is an asset the team keeps*
