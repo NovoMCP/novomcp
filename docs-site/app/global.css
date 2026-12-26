@@ -1,0 +1,347 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/*
+  Colors, type and spacing follow the NovoMCP style guide.
+  Fumadocs reads the --color-fd-* names. They are set here from the guide's palette,
+  once for light pages and once for dark ones. The header is a forest band in both.
+*/
+@theme {
+  --font-sans: var(--ff-text), system-ui, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, monospace;
+  --font-display: var(--ff-display), system-ui, sans-serif;
+
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: #113328;
+  --color-fd-muted: #f3f7f5;
+  --color-fd-muted-foreground: #42544c;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #113328;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #113328;
+  --color-fd-border: #d3ded9;
+  --color-fd-primary: #1b5c45;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #f3f7f5;
+  --color-fd-secondary-foreground: #113328;
+  --color-fd-accent: #f3f7f5;
+  --color-fd-accent-foreground: #113328;
+  --color-fd-ring: #3f007f;
+}
+
+@theme static {
+  --color-fd-info: #3f007f;
+  --color-fd-warning: #7a4b00;
+  --color-fd-error: #a3261d;
+  --color-fd-success: #17623f;
+}
+
+:root {
+  --body: #42544c;
+  --control-border: #6f877c;
+  --action: #113328;
+  --action-hover: #1e4a3a;
+  --on-action: #ffffff;
+  --notice-info: #eee7fb;
+  --notice-warning: #fcefd0;
+  --notice-error: #fbe7e4;
+  --notice-success: #e0f2e8;
+  --code-bg: #0a241c;
+}
+
+.dark,
+#nd-subnav {
+  --color-fd-background: #0a241c;
+  --color-fd-foreground: #f1f5f3;
+  --color-fd-muted: #113328;
+  --color-fd-muted-foreground: #bfcdc6;
+  --color-fd-popover: #113328;
+  --color-fd-popover-foreground: #f1f5f3;
+  --color-fd-card: #0a241c;
+  --color-fd-card-foreground: #f1f5f3;
+  --color-fd-border: #2f5445;
+  --color-fd-primary: #e5c65f;
+  --color-fd-primary-foreground: #0a241c;
+  --color-fd-secondary: #113328;
+  --color-fd-secondary-foreground: #f1f5f3;
+  --color-fd-accent: #113328;
+  --color-fd-accent-foreground: #f1f5f3;
+  --color-fd-ring: #bfa2ff;
+  --action: #d4af37;
+  --action-hover: #e2c254;
+  --on-action: #0a241c;
+}
+
+.dark {
+  --color-fd-info: #d9c8ff;
+  --color-fd-warning: #f0c469;
+  --color-fd-error: #ffb0a3;
+  --color-fd-success: #8fd9b4;
+  --body: #bfcdc6;
+  --control-border: #6e9485;
+  --notice-info: #35205e;
+  --notice-warning: #3d3112;
+  --notice-error: #4a1e1a;
+  --notice-success: #174632;
+  --code-bg: #061812;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0 !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+:where(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 2px;
+}
+
+/* The search box is the only field in its dialog, and the dialog has its own border. */
+[role='dialog'] input:focus-visible {
+  outline: none;
+}
+
+#nd-subnav {
+  background: #0a241c;
+  color: #f1f5f3;
+}
+
+/* Reading area */
+.prose {
+  color: var(--body);
+}
+
+.prose :where(h2, h3, h4, strong, th):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  color: var(--color-fd-foreground);
+}
+
+.prose :where(a:not([data-card])):not(:where(h2 *, h3 *, h4 *)) {
+  color: var(--color-fd-primary);
+}
+
+figure.shiki {
+  --color-fd-muted-foreground: #bfcdc6;
+  --color-fd-accent-foreground: #ffffff;
+  background: var(--code-bg);
+  border-color: #1e4a3a;
+  border-radius: 4px;
+  color: #edf3f0;
+  box-shadow: none;
+}
+
+/* Buttons and fields from the guide */
+.ask-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: var(--action);
+  color: var(--on-action);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ask-button:hover {
+  background: var(--action-hover);
+}
+
+.ask-button-floating {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  min-height: 44px;
+  box-shadow: 0 12px 32px rgb(10 36 28 / 0.18);
+}
+
+@media (min-width: 64rem) {
+  .ask-button-floating {
+    display: none;
+  }
+}
+
+.chat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  color: var(--color-fd-muted-foreground);
+  cursor: pointer;
+}
+
+.chat-icon:hover {
+  background: var(--color-fd-accent);
+  color: var(--color-fd-foreground);
+}
+
+.chat-example {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 4px;
+  color: var(--color-fd-foreground);
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chat-example:hover {
+  border-color: var(--control-border);
+  background: var(--color-fd-accent);
+}
+
+.chat-question {
+  scroll-margin-top: 20px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--color-fd-muted);
+  color: var(--color-fd-foreground);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dark .chat-question {
+  background: #1e4a3a;
+}
+
+.chat-answer {
+  color: var(--body);
+  font-size: 15px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.chat-answer > * + * {
+  margin-top: 12px;
+}
+
+.chat-answer :is(h1, h2, h3, h4) {
+  color: var(--color-fd-foreground);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chat-answer strong {
+  color: var(--color-fd-foreground);
+  font-weight: 600;
+}
+
+.chat-answer a {
+  color: var(--color-fd-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chat-answer ul {
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+
+.chat-answer ol {
+  padding-inline-start: 22px;
+  list-style: decimal;
+}
+
+.chat-answer li + li {
+  margin-top: 6px;
+}
+
+.chat-answer code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--color-fd-muted);
+  color: var(--color-fd-foreground);
+  font-size: 0.88em;
+}
+
+.chat-answer pre {
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-size: 13px;
+  line-height: 21px;
+}
+
+.chat-answer pre code {
+  padding: 0;
+  background: none;
+  color: #edf3f0;
+  font-size: inherit;
+}
+
+.chat-answer table {
+  display: block;
+  overflow-x: auto;
+  font-size: 14px;
+}
+
+.chat-answer :is(th, td) {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--color-fd-border);
+  text-align: start;
+}
+
+.chat-field {
+  position: relative;
+}
+
+.chat-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  max-height: 200px;
+  padding: 10px 56px 10px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background: var(--color-fd-background);
+  color: var(--color-fd-foreground);
+  font-size: 16px;
+  line-height: 22px;
+  field-sizing: content;
+  resize: none;
+}
+
+.chat-send {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--action);
+  color: var(--on-action);
+  cursor: pointer;
+}
+
+.chat-send:hover {
+  background: var(--action-hover);
+}
+
+.chat-send:disabled {
+  background: var(--color-fd-muted);
+  color: var(--color-fd-muted-foreground);
+  cursor: not-allowed;
+}

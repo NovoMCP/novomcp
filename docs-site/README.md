@@ -1,0 +1,50 @@
+# docs-site
+
+The Next.js site meant to replace the MkDocs build of [docs.novomcp.com](https://docs.novomcp.com), with a chat that answers from the docs.
+
+The Markdown in [`../docs`](../docs) stays the source for both. `scripts/sync.mjs` converts it into `content/` at every build, so edit pages in `../docs` and never in `content/`. A new page also needs a line in `lib/nav.json`; the build stops with a message if it is missing.
+
+## Run it
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+Restart `npm run dev` after editing `../docs`. The chat is off by default, see [below](#the-chat).
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Converts the docs and builds the site |
+| `npm run check-links` | Checks the build: every address and heading link of the MkDocs site, and every internal link |
+| `npm run type-check` | Checks the TypeScript |
+| `npm run test-chat -- <model>` | Asks a model the 40 questions in `tests/chat-questions.ts` and checks the answers. Needs a key and is billed |
+
+## The chat
+
+The chat is off, and its button hidden, until both of these are set. Set them as environment variables, or in `.env.local` on your own machine (copy `.env.example`), then rebuild.
+
+1. `DOCS_CHAT=on`
+2. A provider. The first match is used:
+
+| Variable | Provider |
+|---|---|
+| `DOCS_CHAT_BASE_URL`, and `DOCS_CHAT_API_KEY` if it needs one | Any server that speaks the Anthropic Messages API, such as Ollama at `http://localhost:11434`. For servers that only speak the OpenAI API, put a proxy that translates in front |
+| `ANTHROPIC_API_KEY` | Claude, straight from Anthropic |
+| `AI_GATEWAY_API_KEY` | Any model on Vercel AI Gateway, such as `cohere/command-a` |
+
+`DOCS_CHAT_MODEL` picks the model. The default is `anthropic/claude-sonnet-5.6`. The docs take about 45,000 tokens and go out whole with each question, so a model you host needs a context window larger than that. If you run your own copy of the docs, use your own key.
+
+The rules the model follows are in `lib/chat.ts`. Answers can only link to these docs, novomcp.com and the NovoMCP repositories. The site keeps no record of questions or answers, but the provider handles them under its own terms.
+
+### Test a model
+
+`npm run test-chat -- <model>` needs only a key, not `DOCS_CHAT=on`. To run it without a key on your machine, add `ANTHROPIC_API_KEY` or `AI_GATEWAY_API_KEY` as a repository secret on GitHub and start the **docs-chat-test** workflow. Its log is public and shows the questions and any answers that failed.
+
+## Set it up on Vercel
+
+1. Import the repository and set **Root Directory** to `docs-site`. Leave "Include files outside the root directory" on, because the build reads `../docs` and `../CHANGELOG.md`.
+2. Add the chat's variables for the **Preview** environment only. Production serves a public address, so add them there when the chat is ready for the public. Changes apply from the next deployment.
+3. Limit spending where the key comes from. When the money runs out, the chat says it is paused and the rest of the site keeps working.
+4. In **Firewall**, add a rule with the condition "@vercel/firewall", the rate limit ID `docs-chat`, and a fixed window of 10 requests in 600 seconds per IP address. Until the rule exists, each server instance only counts for itself.
+5. Turn on **Web Analytics** to count questions and ratings. Only the page and the rating are recorded, never the question or the answer.

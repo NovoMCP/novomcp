@@ -1,0 +1,56 @@
+{
+  "groups": [
+    { "title": "Get started", "pages": ["index", "quickstart", "novo-station-dgx-spark", "connecting-mcp-clients", "configuring-llm"] },
+    { "title": "Using the engine", "pages": ["use-cases", "tool-availability", "architecture"] },
+    {
+      "title": "Compute services",
+      "pages": [
+        "deploying-services/index", "deploying-services/chem-props", "deploying-services/addie-models", "deploying-services/autodock-gpu",
+        "deploying-services/gromacs-md", "deploying-services/openfold3", "deploying-services/novomcp-qm", "deploying-services/novomcp-nnp",
+        "deploying-services/novomcp-neb", "deploying-services/novomcp-properties", "deploying-services/verifying-services"
+      ]
+    },
+    {
+      "title": "Cloud",
+      "pages": [
+        "deploying-to-cloud/index", "deploying-to-cloud/aws", "deploying-to-cloud/gcp", "deploying-to-cloud/azure",
+        "deploying-to-cloud/modal", "deploying-to-cloud/runpod"
+      ]
+    },
+    { "title": "Add-ons", "pages": ["optional-data-services", "sideload-add-ins"] },
+    { "title": "Reference", "pages": ["api-reference", "troubleshooting", "updating", "changelog"] }
+  ],
+  "labels": {
+    "index": "Home",
+    "quickstart": "Quickstart",
+    "novo-station-dgx-spark": "DGX Spark",
+    "connecting-mcp-clients": "Connecting MCP clients",
+    "configuring-llm": "Configuring LLM providers",
+    "use-cases": "Use cases",
+    "tool-availability": "Tool availability",
+    "architecture": "Architecture",
+    "deploying-services/index": "Overview",
+    "deploying-services/chem-props": "chem-props (RDKit)",
+    "deploying-services/addie-models": "addie-models (ADMET)",
+    "deploying-services/autodock-gpu": "autodock-gpu (GPU)",
+    "deploying-services/gromacs-md": "gromacs-md (GPU)",
+    "deploying-services/openfold3": "openfold3 (GPU)",
+    "deploying-services/novomcp-qm": "novomcp-qm",
+    "deploying-services/novomcp-nnp": "novomcp-nnp",
+    "deploying-services/novomcp-neb": "novomcp-neb",
+    "deploying-services/novomcp-properties": "novomcp-properties",
+    "deploying-services/verifying-services": "Verifying services",
+    "deploying-to-cloud/index": "Overview",
+    "deploying-to-cloud/aws": "AWS",
+    "deploying-to-cloud/gcp": "GCP",
+    "deploying-to-cloud/azure": "Azure",
+    "deploying-to-cloud/modal": "Modal",
+    "deploying-to-cloud/runpod": "Runpod",
+    "optional-data-services": "Optional data services",
+    "sideload-add-ins": "Chrome and Word add-ins",
+    "api-reference": "API reference",
+    "troubleshooting": "Troubleshooting",
+    "updating": "Updating",
+    "changelog": "Changelog"
+  }
+}
