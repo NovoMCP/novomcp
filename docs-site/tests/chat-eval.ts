@@ -7,14 +7,18 @@
  *
  * Needs a key, see .env.example. Every run is billed. On GitHub, run the docs-chat-test workflow.
  */
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildSections } from '../lib/chat.ts';
 import { connect } from '../lib/chat-client.ts';
 import type { CorpusPage } from '../lib/corpus.ts';
+import { fixSectionLink, type Sections } from '../lib/section-links.ts';
 import { questions as allQuestions, type Question } from './chat-questions.ts';
 
-const corpus: CorpusPage[] = JSON.parse(readFileSync(path.join(import.meta.dirname, '../content/corpus.json'), 'utf8'));
+const read = (file: string) => JSON.parse(readFileSync(path.join(import.meta.dirname, '../content', file), 'utf8'));
+const corpus: CorpusPage[] = read('corpus.json');
+const sections: Sections = read('sections.json');
 const addresses = new Set(corpus.map((p) => p.url));
 const argv = process.argv.slice(2);
 const only = argv.find((a) => a.startsWith('--only='))?.slice('--only='.length);
@@ -31,6 +35,21 @@ const missed = questions.filter((q) => {
 });
 if (missed.length) throw new Error(`The sections sent leave out the page that answers: ${missed.map((q) => q.ask).join(' | ')}`);
 console.log('The sections sent include a page that answers each of them');
+
+for (const [written, fixed] of [
+  ['/#licensing/', '/#licensing'],
+  ['/#licensing', '/#licensing'],
+  ['https://docs.novomcp.com/#licensing/', 'https://docs.novomcp.com/#licensing'],
+  ['https://docs.novomcp.com#licensing', 'https://docs.novomcp.com/#licensing'],
+  ['/quickstart#no-such-section', '/quickstart/'],
+  ['/quickstart/', '/quickstart/'],
+  ['/no-such-page/#licensing', '/no-such-page/#licensing'],
+  ['https://novomcp.com/#licensing/', 'https://novomcp.com/#licensing/'],
+  ['https://github.com/NovoMCP/novomcp#license', 'https://github.com/NovoMCP/novomcp#license'],
+]) {
+  assert.equal(fixSectionLink(written, sections), fixed);
+}
+console.log('Section links in answers are repaired');
 if (args.includes('--check')) process.exit(0);
 
 function judge(q: Question, answer: string, stop: string) {
@@ -41,6 +60,10 @@ function judge(q: Question, answer: string, stop: string) {
   const linked = [...answer.matchAll(/\]\((?:https:\/\/docs\.novomcp\.com)?(\/[^)#\s]*)/g)].map((m) => m[1]);
   if (q.links && !q.links.some((url) => linked.includes(url))) faults.push(`links to none of ${q.links.join(', ')}`);
   for (const url of linked) if (!addresses.has(url)) faults.push(`links to ${url}, which does not exist`);
+  // The site repairs a slash after the section name. Any other wrong name loses the section.
+  for (const [, url] of answer.matchAll(/\]\(((?:https:\/\/docs\.novomcp\.com)?\/[^)#\s]*#[^)\s]+)/g)) {
+    if (!fixSectionLink(url, sections).includes('#')) faults.push(`links to ${url}, a section that does not exist`);
+  }
   return faults;
 }
 

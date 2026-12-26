@@ -1,7 +1,8 @@
 // Turns ../docs (MkDocs Markdown, still the source while docs.novomcp.com runs on
-// MkDocs) into content/docs (MDX for the site) and content/corpus.json (plain
-// Markdown for the chat, llms.txt and the .md page addresses). Both outputs are
-// generated on every build and are not committed.
+// MkDocs) into content/docs (MDX for the site), content/corpus.json (plain
+// Markdown for the chat, llms.txt and the .md page addresses) and
+// content/sections.json (the heading ids of each page, to check the chat's links).
+// All of them are generated on every build and are not committed.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +20,7 @@ const CALLOUTS = { note: 'info', info: 'info', tip: 'info', warning: 'warn', dan
 /** Same ids as Python-Markdown's toc extension, so links to headings keep working. */
 function createSlugger() {
   const used = new Set();
-  return (text) => {
+  const slug = (text) => {
     const base = text
       .normalize('NFKD')
       .replace(/[^\x00-\x7f]/g, '')
@@ -32,6 +33,7 @@ function createSlugger() {
     used.add(id);
     return id;
   };
+  return { slug, used };
 }
 
 const plain = (md) =>
@@ -204,6 +206,7 @@ function describe(md) {
 
 fs.rmSync(path.join(site, 'content'), { recursive: true, force: true });
 const corpus = [];
+const sections = {};
 const found = fs
   .readdirSync(docs, { recursive: true })
   .map((f) => f.split(path.sep).join('/'))
@@ -218,7 +221,7 @@ for (const file of found) {
   if (!h1) throw new Error(`docs/${file} has no title`);
   const lines = raw.slice(h1.index + h1[0].length + 1).split('\n');
   const title = plain(h1[1]);
-  const slug = createSlugger();
+  const { slug, used } = createSlugger();
   const titleId = slug(title); // MkDocs gives the page title an id too
   const mdx = render(lines, { file, slug }, 'mdx').join('\n');
   const md = render(lines, { file, slug: null }, 'md').join('\n').trim();
@@ -230,7 +233,9 @@ for (const file of found) {
     dest,
     `---\n${Object.entries(front).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n')}\n---\n\n${mdx}`,
   );
-  corpus.push({ key, url: bare ? `/${bare}/` : '/', title, description: front.description, markdown: `# ${title}\n\n${md}\n` });
+  const url = bare ? `/${bare}/` : '/';
+  sections[url] = [...used];
+  corpus.push({ key, url, title, description: front.description, markdown: `# ${title}\n\n${md}\n` });
 }
 
 for (const key of listed) {
@@ -241,6 +246,7 @@ for (const key of listed) {
 const order = [...listed];
 corpus.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 fs.writeFileSync(path.join(site, 'content/corpus.json'), JSON.stringify(corpus));
+fs.writeFileSync(path.join(site, 'content/sections.json'), JSON.stringify(sections));
 fs.writeFileSync(
   path.join(out, 'meta.json'),
   JSON.stringify({ pages: nav.groups.flatMap((g) => [`---${g.title}---`, ...g.pages]) }, null, 2),

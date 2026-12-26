@@ -7,7 +7,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import sections from '@/content/sections.json';
 import { MAX_QUESTION, MAX_TURNS, type ChatMessage } from '@/lib/chat';
+import { fixSectionLink } from '@/lib/section-links';
 import { REPO_URL } from '@/lib/site';
 
 const EXAMPLES = [
@@ -29,7 +31,8 @@ const PROBLEMS: Record<string, string> = {
 };
 
 /** Answers may only link to these docs, the website and the NovoMCP repositories. */
-function AnswerLink({ href = '', children }: { href?: string; children?: ReactNode }) {
+function AnswerLink({ href: written = '', children }: { href?: string; children?: ReactNode }) {
+  const href = fixSectionLink(written, sections);
   if (/^\/(?!\/)/.test(href)) return <Link href={href}>{children}</Link>;
   if (/^https:\/\/((docs\.|www\.)?novomcp\.com|github\.com\/NovoMCP)(\/|$)/.test(href)) {
     return (
