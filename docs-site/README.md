@@ -34,7 +34,7 @@ The chat is off, and its button hidden, until both of these are set. Set them as
 | OpenAI | `DOCS_CHAT_PROVIDER=openai`, `DOCS_CHAT_API_KEY` and `DOCS_CHAT_MODEL` |
 | Any other server that speaks the OpenAI chat format, such as Ollama at `http://localhost:11434/v1` | `DOCS_CHAT_BASE_URL` and `DOCS_CHAT_MODEL`, and `DOCS_CHAT_API_KEY` if it needs one |
 
-`DOCS_CHAT_MODEL` picks another model, by the provider's own name for it. The docs take about 45,000 tokens and go out whole with each question, so the model needs a context window larger than that. If you run your own copy of the docs, use your own key.
+`DOCS_CHAT_MODEL` picks another model, by the provider's own name for it. Each question goes out with a list of all pages and the sections that match it best, about 8,000 tokens in all, so the model needs a context window larger than that. `lib/chat-context.ts` picks the sections by their words, without another service. If you run your own copy of the docs, use your own key.
 
 The rules the model follows are in `lib/chat.ts`. Answers can only link to these docs, novomcp.com and the NovoMCP repositories. The site keeps no record of questions or answers, but the provider handles them under its own terms.
 
