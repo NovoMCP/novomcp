@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/core/auth/provider';
 import { useUserProfile, useUpdateUserProfile } from '@/core/api/admin-client';
 import { User, Mail, Building2, Briefcase, Bell, Globe, Save, Edit2, Check } from 'lucide-react';
+import { buttonVariants } from '@/ui/components/Button';
 
 // Hosted-only account settings — profile, notifications, preferences. These
 // persist through the managed backend (admin-client), so this whole surface is
@@ -108,17 +109,17 @@ export default function HostedAccountSettings() {
   };
 
   const inputClass =
-    'w-full px-3 py-2 bg-[var(--bg-warm)] border border-[var(--border)] rounded text-[var(--text)] focus:outline-none focus:border-[var(--accent)] transition-colors text-sm';
-  const readOnlyClass = 'flex items-center gap-3 px-3 py-2 bg-[var(--bg-warm)] border border-[var(--border)] rounded';
+    'field w-full';
+  const readOnlyClass = 'flex items-center gap-3 px-3 py-2 bg-surface border border-border rounded-sm';
 
   return (
     <>
       {(saveMessage || saveError) && (
         <div
-          className={`flex items-center gap-2 px-4 py-2 rounded ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-sm ${
             saveError
-              ? 'bg-[var(--destructive)]/10 border border-[var(--destructive)]/20 text-[var(--destructive)]'
-              : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-500'
+              ? 'bg-danger-bg text-danger'
+              : 'bg-success-bg text-success'
           }`}
         >
           {!saveError && <Check className="h-4 w-4" />}
@@ -131,7 +132,7 @@ export default function HostedAccountSettings() {
         action={
           !isEditingProfile ? (
             <button onClick={() => setIsEditingProfile(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[var(--accent)] rounded text-[var(--accent)] hover:bg-[var(--accent)]/5 transition-colors">
+              className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
               <Edit2 className="h-3 w-3" /> Edit
             </button>
           ) : undefined
@@ -142,38 +143,38 @@ export default function HostedAccountSettings() {
             {isEditingProfile ? (
               <input value={profileData.name} onChange={(e) => setProfileData({ ...profileData, name: e.target.value })} className={inputClass} />
             ) : (
-              <div className={readOnlyClass}><User className="h-4 w-4 text-[var(--text-muted)]" /><span className="text-sm text-[var(--text)]">{profileData.name}</span></div>
+              <div className={readOnlyClass}><User className="h-4 w-4 text-ink-subtle" /><span className="text-sm text-ink">{profileData.name}</span></div>
             )}
           </Field>
           <Field label="Email">
             <div className={readOnlyClass}>
-              <Mail className="h-4 w-4 text-[var(--text-muted)]" />
-              <span className="text-sm text-[var(--text-soft)]">{profileData.email}</span>
+              <Mail className="h-4 w-4 text-ink-subtle" />
+              <span className="text-sm text-ink-muted">{profileData.email}</span>
             </div>
           </Field>
           <Field label="Title">
             {isEditingProfile ? (
               <input value={profileData.title} onChange={(e) => setProfileData({ ...profileData, title: e.target.value })} className={inputClass} />
             ) : (
-              <div className={readOnlyClass}><Briefcase className="h-4 w-4 text-[var(--text-muted)]" /><span className="text-sm text-[var(--text)]">{profileData.title}</span></div>
+              <div className={readOnlyClass}><Briefcase className="h-4 w-4 text-ink-subtle" /><span className="text-sm text-ink">{profileData.title}</span></div>
             )}
           </Field>
           <Field label="Department">
             {isEditingProfile ? (
               <input value={profileData.department} onChange={(e) => setProfileData({ ...profileData, department: e.target.value })} placeholder="e.g., Computational Biology" className={inputClass} />
             ) : (
-              <div className={readOnlyClass}><Building2 className="h-4 w-4 text-[var(--text-muted)]" /><span className="text-sm text-[var(--text)]">{profileData.department}</span></div>
+              <div className={readOnlyClass}><Building2 className="h-4 w-4 text-ink-subtle" /><span className="text-sm text-ink">{profileData.department}</span></div>
             )}
           </Field>
         </div>
         {isEditingProfile && (
           <div className="flex gap-3 pt-4">
             <button onClick={handleProfileSave} disabled={updateProfile.isPending}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[var(--accent)] rounded hover:brightness-105 transition disabled:opacity-50">
+              className={buttonVariants({ variant: 'primary' })}>
               <Save className="h-4 w-4" /> {updateProfile.isPending ? 'Saving…' : 'Save changes'}
             </button>
             <button onClick={() => { setIsEditingProfile(false); setSaveError(''); }} disabled={updateProfile.isPending}
-              className="px-4 py-2 text-sm text-[var(--text-soft)] border border-[var(--border)] rounded hover:bg-[var(--bg-warm)] transition-colors disabled:opacity-50">
+              className={buttonVariants({ variant: 'secondary' })}>
               Cancel
             </button>
           </div>
@@ -182,7 +183,7 @@ export default function HostedAccountSettings() {
 
       {/* Notifications */}
       <Panel icon={<Bell className="h-3.5 w-3.5" />} title="Notifications"
-        action={<span className="text-[10px] font-medium px-2 py-0.5 rounded bg-[var(--bg-warm)] text-[var(--text-muted)]">Coming soon</span>}>
+        action={<span className="text-xs font-medium px-2 py-0.5 rounded-sm bg-surface text-ink-subtle">Coming soon</span>}>
         <div className="space-y-3 opacity-50 pointer-events-none">
           {[
             { key: 'emailNotifications', label: 'Email notifications', description: 'Receive notifications via email' },
@@ -190,11 +191,11 @@ export default function HostedAccountSettings() {
           ].map(({ key, label, description }) => (
             <div key={key} className="flex items-center justify-between py-2">
               <div>
-                <p className="text-sm text-[var(--text)]">{label}</p>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">{description}</p>
+                <p className="text-sm text-ink">{label}</p>
+                <p className="text-xs text-ink-subtle mt-0.5">{description}</p>
               </div>
-              <span className={`relative inline-flex h-6 w-11 items-center rounded-full ${preferences[key as keyof UserPreferences] ? 'bg-[var(--accent)]' : 'bg-[var(--border)]'}`}>
-                <span className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${preferences[key as keyof UserPreferences] ? 'translate-x-6' : 'translate-x-1'}`} />
+              <span className={`relative inline-flex h-6 w-11 items-center rounded-full ${preferences[key as keyof UserPreferences] ? 'bg-action' : 'bg-border-strong'}`}>
+                <span className={`inline-block h-4 w-4 rounded-full bg-bg transition-transform ${preferences[key as keyof UserPreferences] ? 'translate-x-6' : 'translate-x-1'}`} />
               </span>
             </div>
           ))}
@@ -217,7 +218,7 @@ export default function HostedAccountSettings() {
         </Field>
         <div className="flex justify-end pt-4">
           <button onClick={handlePreferencesSave} disabled={isSavingPrefs}
-            className="flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-[var(--accent)] rounded hover:brightness-105 transition disabled:opacity-50">
+            className={buttonVariants({ variant: 'primary' })}>
             <Save className="h-4 w-4" /> {isSavingPrefs ? 'Saving…' : 'Save preferences'}
           </button>
         </div>
@@ -228,10 +229,10 @@ export default function HostedAccountSettings() {
 
 function Panel({ icon, title, action, children }: { icon: React.ReactNode; title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
-      <div className="px-6 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
-        <h2 className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-2">
-          <span className="text-[var(--text-muted)]">{icon}</span>
+    <div className="bg-bg border border-border rounded-md overflow-hidden">
+      <div className="px-6 py-3.5 border-b border-border flex items-center justify-between">
+        <h2 className="heading-4 text-ink flex items-center gap-2">
+          <span className="text-ink-subtle">{icon}</span>
           {title}
         </h2>
         {action}
@@ -244,7 +245,7 @@ function Panel({ icon, title, action, children }: { icon: React.ReactNode; title
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-xs text-[var(--text-soft)] mb-1.5">{label}</label>
+      <label className="block text-sm font-medium text-ink mb-1.5">{label}</label>
       {children}
     </div>
   );

@@ -39,13 +39,13 @@ export default function RunsView({ onShowCalls }: { onShowCalls: (runId: string)
       .catch(() => setRuns([]));
   }, []);
 
-  if (runs === null) return <div className="px-6 py-10 text-sm text-[var(--text-muted)]">Loading…</div>;
+  if (runs === null) return <div className="px-6 py-10 text-sm text-ink-subtle">Loading…</div>;
   if (runs.length === 0) {
     return (
       <div className="px-6 py-12 text-center">
-        <FlaskConical className="h-7 w-7 text-[var(--text-muted)] mx-auto mb-2" />
-        <p className="text-sm text-[var(--text-muted)]">No runs yet.</p>
-        <p className="text-xs text-[var(--text-muted)] mt-1">
+        <FlaskConical className="h-7 w-7 text-ink-subtle mx-auto mb-2" />
+        <p className="text-sm text-ink-subtle">No runs yet.</p>
+        <p className="text-xs text-ink-subtle mt-1">
           Run a discovery funnel from an MCP client (for example, ask for &ldquo;agm&rdquo; on a disease) and its full trail shows up here.
         </p>
       </div>
@@ -57,27 +57,27 @@ export default function RunsView({ onShowCalls }: { onShowCalls: (runId: string)
       {runs.map((run) => {
         const isOpen = open === run.funnel_id;
         return (
-          <div key={run.funnel_id} className="border-b border-[var(--border)] last:border-0">
+          <div key={run.funnel_id} className="border-b border-border last:border-0">
             <button
               onClick={() => setOpen(isOpen ? null : run.funnel_id)}
-              className="w-full flex items-center gap-4 px-4 py-3.5 text-left hover:bg-[var(--bg-warm)] transition-colors"
+              className="w-full flex items-center gap-4 px-4 py-3.5 text-left hover:bg-surface transition-colors"
             >
               {isOpen ? (
-                <ChevronDown className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
+                <ChevronDown className="h-4 w-4 text-ink-subtle shrink-0" />
               ) : (
-                <ChevronRight className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
+                <ChevronRight className="h-4 w-4 text-ink-subtle shrink-0" />
               )}
               <div className="flex-1 min-w-0">
-                <div className="font-mono text-sm text-[var(--text)] truncate">{run.funnel_id}</div>
-                <div className="text-xs text-[var(--text-muted)] mt-0.5">
+                <div className="font-mono text-sm text-ink truncate">{run.funnel_id}</div>
+                <div className="text-xs text-ink-subtle mt-0.5">
                   {when(run.started_at)}
                   {run.last_stage && <> · last: {run.last_stage}</>}
                 </div>
               </div>
-              <div className="text-xs text-[var(--text-muted)] text-right shrink-0">
+              <div className="text-xs text-ink-subtle text-right shrink-0">
                 {run.tool_calls} {run.tool_calls === 1 ? 'call' : 'calls'}
                 {run.checkpoints > 0 && (
-                  <span className="ml-2 text-[var(--accent)]">
+                  <span className="ml-2 font-medium text-ink">
                     {run.checkpoints} {run.checkpoints === 1 ? 'stage' : 'stages'} saved
                   </span>
                 )}
@@ -104,42 +104,42 @@ function RunTimeline({ runId, onShowCalls }: { runId: string; onShowCalls: (runI
 
   if (stages === null) {
     return (
-      <div className="px-6 py-6 text-sm text-[var(--text-muted)] flex items-center gap-2">
+      <div className="px-6 py-6 text-sm text-ink-subtle flex items-center gap-2">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading the run…
       </div>
     );
   }
 
   return (
-    <div className="bg-[var(--bg-warm)] px-4 pb-4">
+    <div className="bg-surface px-4 pb-4">
       <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-        <p className="text-xs text-[var(--text-muted)]">
-          Every step in order. <span className="text-[var(--text-soft)]">Calls</span> are what the run executed;{' '}
-          <span className="text-[var(--accent)]">stages</span> are checkpoints saved with what was kept, what was filtered and who decided.
+        <p className="text-xs text-ink-subtle">
+          Every step in order. <span className="text-ink-muted">Calls</span> are what the run executed;{' '}
+          <span className="font-medium text-ink">stages</span> are checkpoints saved with what was kept, what was filtered and who decided.
         </p>
         <div className="flex gap-3 text-xs">
-          <button onClick={() => onShowCalls(runId)} className="text-[var(--accent)] hover:underline">
+          <button onClick={() => onShowCalls(runId)} className="text-link hover:underline">
             Show these calls
           </button>
           <a
             href={`/api/local/runs?id=${encodeURIComponent(runId)}&format=json`}
-            className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
+            className="inline-flex items-center gap-1 text-link hover:underline"
           >
             <Download className="h-3.5 w-3.5" /> Download run
           </a>
           <SendToWarehouse payload={{ kind: 'run', runId }} defaultTable="novomcp_run_audit" variant="link" />
         </div>
       </div>
-      <div className="bg-[var(--card)] border border-[var(--border)] rounded-md overflow-x-auto">
+      <div className="bg-bg border border-border rounded-md overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-[11px] uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border)]">
+            <tr className="text-left text-ink bg-surface border-b border-border whitespace-nowrap">
               <th className="w-6" />
-              <th className="px-3 py-2 font-normal">Step</th>
-              <th className="px-3 py-2 font-normal">Molecules</th>
-              <th className="px-3 py-2 font-normal">Filtered out</th>
-              <th className="px-3 py-2 font-normal">Review</th>
-              <th className="px-3 py-2 font-normal text-right">When</th>
+              <th className="px-3 py-2 font-medium">Step</th>
+              <th className="px-3 py-2 font-medium">Molecules</th>
+              <th className="px-3 py-2 font-medium">Filtered out</th>
+              <th className="px-3 py-2 font-medium">Review</th>
+              <th className="px-3 py-2 font-medium text-right">When</th>
             </tr>
           </thead>
           <tbody>
@@ -152,47 +152,47 @@ function RunTimeline({ runId, onShowCalls }: { runId: string; onShowCalls: (runI
                 <Fragment key={i}>
                   <tr
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--bg-warm)] cursor-pointer align-top"
+                    className="border-b border-border last:border-0 hover:bg-surface cursor-pointer align-top"
                   >
-                    <td className="pl-3 py-2.5 text-[var(--text-muted)]">
+                    <td className="pl-3 py-2.5 text-ink-subtle">
                       {isOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                     </td>
                     <td className="px-3 py-2.5">
-                      <div className={checkpoint ? 'text-[var(--accent)] font-medium' : 'text-[var(--text)]'}>
+                      <div className={checkpoint ? 'text-ink font-medium' : 'text-ink-muted'}>
                         {typeof st.funnel_stage === 'number' && <span className="tabular-nums">Stage {st.funnel_stage} · </span>}
                         {st.stage_label ?? st.tool_name}
-                        {st.success === false && <span className="text-amber-500 font-normal"> · failed</span>}
+                        {st.success === false && <span className="text-danger font-medium"> · failed</span>}
                       </div>
                       {st.tool_name && st.tool_name !== st.stage_name && (
-                        <div className="font-mono text-xs text-[var(--text-muted)]">{st.tool_name}</div>
+                        <div className="font-mono text-xs text-ink-subtle">{st.tool_name}</div>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 tabular-nums text-[var(--text-soft)] whitespace-nowrap">
+                    <td className="px-3 py-2.5 tabular-nums text-ink-muted whitespace-nowrap">
                       {st.molecules_in != null || st.molecules_out != null
                         ? `${st.molecules_in ?? '—'} → ${st.molecules_out ?? '—'}`
                         : ''}
                     </td>
-                    <td className="px-3 py-2.5 text-[var(--text-soft)]">
+                    <td className="px-3 py-2.5 text-ink-muted">
                       {filtered && filteredTotal > 0
                         ? Object.entries(filtered)
                             .map(([k, v]) => `${k.replace(/_/g, ' ')} ${v}`)
                             .join(', ')
                         : ''}
                     </td>
-                    <td className="px-3 py-2.5 text-[var(--text-soft)] max-w-[260px]">
+                    <td className="px-3 py-2.5 text-ink-muted max-w-[260px]">
                       {st.human_reviewed === true || st.human_decision ? (
                         <span className="inline-flex items-start gap-1.5">
-                          <UserCheck className="h-3.5 w-3.5 mt-0.5 text-emerald-500 shrink-0" />
+                          <UserCheck className="h-3.5 w-3.5 mt-0.5 text-success shrink-0" />
                           <span className="truncate">{String(st.human_decision ?? 'Reviewed')}</span>
                         </span>
                       ) : (
                         ''
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-right text-xs text-[var(--text-muted)] whitespace-nowrap">{when(st.timestamp)}</td>
+                    <td className="px-3 py-2.5 text-right text-xs text-ink-subtle whitespace-nowrap">{when(st.timestamp)}</td>
                   </tr>
                   {isOpen && (
-                    <tr className="border-b border-[var(--border)] bg-[var(--bg-warm)]">
+                    <tr className="border-b border-border bg-surface">
                       <td />
                       <td colSpan={5} className="px-3 py-3">
                         <StageDetail stage={st} />
@@ -228,19 +228,19 @@ function StageDetail({ stage }: { stage: Stage }) {
     const v = stage[key];
     return v !== undefined && v !== null && v !== '' && !(typeof v === 'object' && Object.keys(v as object).length === 0);
   });
-  if (shown.length === 0) return <p className="text-sm text-[var(--text-muted)]">Nothing else was recorded for this step.</p>;
+  if (shown.length === 0) return <p className="text-sm text-ink-subtle">Nothing else was recorded for this step.</p>;
   return (
     <dl className="grid gap-3 md:grid-cols-2">
       {shown.map(({ key, label }) => {
         const v = stage[key];
         return (
           <div key={key} className="min-w-0">
-            <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">{label}</dt>
+            <dt className="text-xs text-ink-subtle mb-1">{label}</dt>
             <dd>
               {typeof v === 'string' ? (
-                <p className="text-sm text-[var(--text)] whitespace-pre-wrap">{v}</p>
+                <p className="text-sm text-ink whitespace-pre-wrap">{v}</p>
               ) : (
-                <pre className="text-xs font-mono text-[var(--text-soft)] bg-[var(--card)] border border-[var(--border)] rounded p-2.5 overflow-x-auto max-h-60">
+                <pre className="text-xs font-mono text-ink-muted bg-bg border border-border rounded-sm p-2.5 overflow-x-auto max-h-60">
                   {JSON.stringify(v, null, 2)}
                 </pre>
               )}

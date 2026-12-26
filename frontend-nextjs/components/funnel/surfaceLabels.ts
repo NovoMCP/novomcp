@@ -16,45 +16,34 @@
 // nothing — unknown clients render their raw value (e.g.
 // "NovoMCP-WordAddin/1.2.3").
 
+import { Bot, CircleHelp, FileText, FlaskConical, Globe, LayoutDashboard, Plug, type LucideIcon } from 'lucide-react';
+
 export interface SurfaceMeta {
   label: string;          // Display name on the chip
-  icon: string;           // Single-char/emoji icon prefix on the chip
-  tone: 'word' | 'chrome' | 'mcp' | 'api' | 'dashboard' | 'workbench' | 'unknown';
+  icon: LucideIcon;       // Outline icon before the label
 }
 
 /** Tier-1 surface tag → display metadata. Keys match the `X-Novo-Surface`
  *  value the client sends. Versioned tags (e.g. `-v1`) survive a major
  *  contract change without breaking the lookup. */
 export const SURFACE_TABLE: Record<string, SurfaceMeta> = {
-  'word-addin-v1':         { label: 'Word add-in',         icon: '📝', tone: 'word' },
-  'chrome-ext-v1':         { label: 'Chrome extension',    icon: '🌐', tone: 'chrome' },
-  'mcp-v1':                { label: 'MCP',                 icon: '🤖', tone: 'mcp' },
-  'api-v1':                { label: 'API',                 icon: '🔌', tone: 'api' },
-  'dashboard-v1':          { label: 'Dashboard',           icon: '📊', tone: 'dashboard' },
-  'workbench-cloud-v1':    { label: 'Workbench (cloud)',   icon: '🧪', tone: 'workbench' },
-  'workbench-desktop-v1':  { label: 'Workbench (desktop)', icon: '🧪', tone: 'workbench' },
+  'word-addin-v1':         { label: 'Word add-in',         icon: FileText },
+  'chrome-ext-v1':         { label: 'Chrome extension',    icon: Globe },
+  'mcp-v1':                { label: 'MCP',                 icon: Bot },
+  'api-v1':                { label: 'API',                 icon: Plug },
+  'dashboard-v1':          { label: 'Dashboard',           icon: LayoutDashboard },
+  'workbench-cloud-v1':    { label: 'Workbench (cloud)',   icon: FlaskConical },
+  'workbench-desktop-v1':  { label: 'Workbench (desktop)', icon: FlaskConical },
 };
 
-const SURFACE_UNKNOWN: SurfaceMeta = { label: 'Unknown surface', icon: '•', tone: 'unknown' };
+const SURFACE_UNKNOWN: SurfaceMeta = { label: 'Unknown surface', icon: CircleHelp };
 
-export function resolveSurface(raw: unknown): { meta: SurfaceMeta; raw: string } {
+export function resolveSurface(raw: unknown): { meta: SurfaceMeta; raw: string; known: boolean } {
   if (typeof raw !== 'string' || raw.length === 0) {
-    return { meta: SURFACE_UNKNOWN, raw: '' };
+    return { meta: SURFACE_UNKNOWN, raw: '', known: false };
   }
-  return { meta: SURFACE_TABLE[raw] ?? SURFACE_UNKNOWN, raw };
+  return { meta: SURFACE_TABLE[raw] ?? SURFACE_UNKNOWN, raw, known: raw in SURFACE_TABLE };
 }
-
-/** Tone → Tailwind classes for the chip background + text. Keep these
- *  short — one chip per audit row, not the whole page's color story. */
-export const SURFACE_TONE_CLASSES: Record<SurfaceMeta['tone'], string> = {
-  word:      'bg-blue-500/10 text-blue-700 border border-blue-500/20',
-  chrome:    'bg-amber-500/10 text-amber-700 border border-amber-500/20',
-  mcp:       'bg-violet-500/10 text-violet-700 border border-violet-500/20',
-  api:       'bg-slate-500/10 text-slate-700 border border-slate-500/20',
-  dashboard: 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20',
-  workbench: 'bg-rose-500/10 text-rose-700 border border-rose-500/20',
-  unknown:   'bg-[var(--bg-warm)] text-[var(--text-muted)] border border-[var(--border)]',
-};
 
 /** Tier-2 client → nice display name. Anything not in here renders raw. */
 export const CLIENT_TABLE: Record<string, string> = {

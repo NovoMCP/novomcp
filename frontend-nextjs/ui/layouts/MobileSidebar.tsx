@@ -18,7 +18,7 @@ export default function MobileSidebar() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <button
-          className="p-1.5 text-[var(--text-soft)] hover:text-[var(--text)] transition-colors"
+          className="grid h-11 w-11 -ml-2.5 place-items-center rounded-sm text-ink-muted hover:text-ink transition-colors"
           aria-label="Open navigation"
         >
           <Menu className="h-5 w-5" />
