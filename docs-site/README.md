@@ -47,5 +47,5 @@ The rules the model follows are in `lib/chat.ts`. Answers can only link to these
 1. Import the repository and set **Root Directory** to `docs-site`. Leave "Include files outside the root directory" on, because the build reads `../docs` and `../CHANGELOG.md`.
 2. Add the chat's variables for the **Preview** environment only. Production serves a public address, so add them there when the chat is ready for the public. Changes apply from the next deployment.
 3. Limit spending where the key comes from. When the money runs out, the chat says it is paused and the rest of the site keeps working.
-4. In **Firewall**, add a rule with the condition "@vercel/firewall", the rate limit ID `docs-chat`, and a fixed window of 10 requests in 600 seconds per IP address. Until the rule exists, each server instance only counts for itself.
+4. In **Firewall**, add a rule with the condition "@vercel/firewall", the rate limit ID `docs-chat`, and a fixed window of 10 requests in 600 seconds per IP address. Until the rule exists, only the site's own backstop in `lib/rate-limit.ts` applies: the same limit, 40 questions a day per IP address and 500 a day in all, counted by each server instance for itself.
 5. Turn on **Web Analytics** to count questions and ratings. Only the page and the rating are recorded, never the question or the answer.

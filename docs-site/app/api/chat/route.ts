@@ -1,12 +1,12 @@
 import { parseMessages } from '@/lib/chat';
 import { chatEnabled, connect, type ChatEvent } from '@/lib/chat-client';
 import { corpus } from '@/lib/corpus';
-import { isRateLimited } from '@/lib/rate-limit';
+import { overLimit } from '@/lib/rate-limit';
 
 export const maxDuration = 60;
 
 // The reasons the panel knows how to explain.
-type Problem = 'invalid' | 'busy' | 'limit' | 'paused' | 'unavailable';
+type Problem = 'invalid' | 'busy' | 'limit' | 'day' | 'paused' | 'unavailable';
 
 const refuse = (problem: Problem, status: number) => Response.json({ problem }, { status });
 
@@ -33,7 +33,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const messages = parseMessages(body?.messages);
   if (!messages) return refuse('invalid', 400);
-  if (await isRateLimited(request)) return refuse('limit', 429);
+  const over = await overLimit(request);
+  if (over) return refuse(over, 429);
 
   const connection = connect();
   if (!connection) return refuse('unavailable', 503);

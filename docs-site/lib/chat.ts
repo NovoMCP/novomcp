@@ -6,6 +6,8 @@ import type { CorpusPage } from './corpus.ts';
 export const MAX_QUESTION = 2000;
 export const MAX_TURNS = 10;
 const MAX_ANSWER_IN_HISTORY = 12000;
+/** How much of the earlier chat goes out with a question, in characters. It is paid for each time. */
+const MAX_HISTORY = 12000;
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -64,9 +66,15 @@ export function parseMessages(input: unknown): ChatMessage[] | null {
   return messages.at(-1)!.role === 'user' ? messages : null;
 }
 
-/** The conversation, with a note on which page the last question was asked from. */
+/** The latest part of the conversation, with a note on which page the last question was asked from. */
 export function buildQuestion(messages: ChatMessage[], page?: CorpusPage): ChatMessage[] {
-  if (!page) return messages;
-  const content = `(The visitor is reading ${page.url}, "${page.title}".)\n\n${messages.at(-1)!.content}`;
-  return [...messages.slice(0, -1), { role: 'user', content }];
+  // Whole questions with their answers, newest first, for as long as they fit.
+  let start = messages.length - 1;
+  for (let length = 0; start >= 2; start -= 2) {
+    length += messages[start - 2].content.length + messages[start - 1].content.length;
+    if (length > MAX_HISTORY) break;
+  }
+  const last = messages.at(-1)!.content;
+  const content = page ? `(The visitor is reading ${page.url}, "${page.title}".)\n\n${last}` : last;
+  return [...messages.slice(start, -1), { role: 'user', content }];
 }
