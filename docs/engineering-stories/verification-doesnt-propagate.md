@@ -1,3 +1,7 @@
+---
+canonical: https://novomcp.com/news/verification-doesnt-propagate
+---
+
 # Verification doesn't transitively propagate
 
 *One named class, two GROMACS bugs, and the check the engine now runs*

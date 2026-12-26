@@ -1,3 +1,7 @@
+---
+canonical: https://novomcp.com/news/fallback-state-first-class
+---
+
 # Fallback state as a first-class diagnostic field
 
 *The peer field that makes a defensive default declare which path it took*

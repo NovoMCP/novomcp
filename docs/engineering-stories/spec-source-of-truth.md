@@ -1,3 +1,7 @@
+---
+canonical: https://novomcp.com/news/spec-source-of-truth
+---
+
 # Spec is the source of truth; code reads from it
 
 *The validation harness parses its thresholds from a markdown file at runtime*
