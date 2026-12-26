@@ -2,6 +2,7 @@
  * Checks a built site (run `npm run build` first):
  * - every address and heading link of the MkDocs site still works (legacy-addresses.json)
  * - every internal link and heading link on every page leads somewhere
+ * - every section the chat may link to exists
  * - the engineering stories redirect to the website, permanently
  * Starts the site on a free port and stops it again.
  */
@@ -15,6 +16,7 @@ const read = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
 const legacy = read('scripts/legacy-addresses.json');
 const stories = read('lib/story-redirects.json');
 const corpus = read('content/corpus.json');
+const sections = read('content/sections.json');
 
 const port = await new Promise((resolve) => {
   const probe = createServer().listen(0, () => {
@@ -82,6 +84,7 @@ let links = 0;
 for (const from of pages) {
   const page = await get(from);
   if (page.status !== 200) problems.push(`${from} answered ${page.status}`);
+  for (const id of sections[from]) if (!page.ids.has(id)) problems.push(`${from}#${id} is in content/sections.json but not on the page`);
   for (const href of new Set(page.links)) {
     if (/^(https?:|mailto:)/.test(href) && !href.startsWith('https://docs.novomcp.com')) continue;
     links++;
