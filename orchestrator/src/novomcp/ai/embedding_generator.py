@@ -79,13 +79,17 @@ class EmbeddingGenerator:
         if self.session:
             await self.session.close()
 
-    async def generate_embedding(self, text: str, retry_count: int = 3) -> List[float]:
+    async def generate_embedding(
+        self, text: str, retry_count: int = 3, allow_fallback: bool = True
+    ) -> List[float]:
         """
         Generate embedding for a single text using Azure OpenAI
 
         Args:
             text: Text to generate embedding for
             retry_count: Number of retries on failure
+            allow_fallback: If the API fails, return a hash-based placeholder
+                vector (True) or raise RuntimeError (False)
 
         Returns:
             1536-dimensional embedding vector
@@ -129,6 +133,9 @@ class EmbeddingGenerator:
                 logger.error(f"Embedding generation error (attempt {attempt + 1}): {e}")
                 if attempt < retry_count - 1:
                     await asyncio.sleep(1)
+
+        if not allow_fallback:
+            raise RuntimeError("Azure OpenAI embedding request failed")
 
         # Fallback to deterministic embedding
         logger.warning("Failed to generate Azure embedding, using fallback")
@@ -213,6 +220,9 @@ class EmbeddingGenerator:
         """
         Generate embedding for a search query
 
+        Raises RuntimeError if the API fails: a placeholder vector would match
+        unrelated documents and look like a real result.
+
         Args:
             query: Search query string
 
@@ -221,7 +231,7 @@ class EmbeddingGenerator:
         """
         # Enhance query for better search
         enhanced_query = f"Search query: {query}"
-        return await self.generate_embedding(enhanced_query)
+        return await self.generate_embedding(enhanced_query, allow_fallback=False)
 
     def _generate_fallback_embedding(self, text: str) -> List[float]:
         """
