@@ -4,6 +4,9 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 
 ## [Unreleased]
 
+### Changed
+- The web dashboard has the new NovoMCP look: forest green and gold, the winged N logo, and Schibsted Grotesk, Inter and JetBrains Mono, all bundled with the app. Light and dark themes both follow it. Every status now has an icon or a word as well as a color.
+
 ### Fixed
 - With Pinecone configured, `search_literature` now falls back to PubMed when the index query or the query embedding fails. Before, a failed index query returned zero papers, and a failed embedding could return unrelated ones.
 - `search_patents` now reports an error when the search fails, instead of zero patents or unrelated ones.

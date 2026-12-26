@@ -5,8 +5,9 @@
 // surface). Reads via useFunnelAudit → BFF → managed backend (JWT, org-scoped).
 import { useState } from 'react';
 import { useFunnelAudit } from '@/core/api/admin-client';
-import { ChevronDown, ChevronUp, Clock, X } from 'lucide-react';
-import { resolveSurface, resolveClient, SURFACE_TONE_CLASSES } from './surfaceLabels';
+import { ChevronDown, ChevronUp, Clock, UserRound, X } from 'lucide-react';
+import { Status, Tag } from '@/ui/components/Status';
+import { resolveSurface, resolveClient } from './surfaceLabels';
 
 export function formatTime(iso: string | null): string {
   if (!iso) return '—';
@@ -21,69 +22,69 @@ function StageRow({ stage, expanded, onToggle }: { stage: any; expanded: boolean
   const filteredTotal = Object.values(filtered).reduce((a: number, b: any) => a + (Number(b) || 0), 0);
 
   return (
-    <div className="border-b border-[var(--border)] last:border-b-0">
+    <div className="border-b border-border last:border-b-0">
       <div
-        className="grid items-center cursor-pointer hover:bg-[var(--bg-warm)] transition-colors"
-        style={{ gridTemplateColumns: '32px 40px 1fr 80px 80px 80px 80px' }}
+        className="grid items-center cursor-pointer hover:bg-surface transition-colors"
+        style={{ gridTemplateColumns: '32px 40px 1fr 80px 80px 80px 120px' }}
         onClick={onToggle}
       >
         <div className="px-2 py-3 text-center">
-          {expanded ? <ChevronUp className="h-3 w-3 text-[var(--text-muted)] mx-auto" /> : <ChevronDown className="h-3 w-3 text-[var(--text-muted)] mx-auto" />}
+          {expanded ? <ChevronUp className="h-3 w-3 text-ink-subtle mx-auto" /> : <ChevronDown className="h-3 w-3 text-ink-subtle mx-auto" />}
         </div>
-        <div className="py-3 text-xs text-[var(--text-muted)] text-center">{stage.stage_index}</div>
+        <div className="py-3 text-xs text-ink-subtle text-center">{stage.stage_index}</div>
         <div className="py-3">
-          <div className="text-sm font-medium text-[var(--text)]">{stage.stage_label}</div>
-          <div className="text-xs text-[var(--text-muted)]">{stage.tool_name || '—'}</div>
+          <div className="text-sm font-medium text-ink">{stage.stage_label}</div>
+          <div className="text-xs text-ink-subtle">{stage.tool_name || '—'}</div>
         </div>
         <div className="py-3 text-xs text-center">
           {stage.molecules_in != null ? (
-            <span className="text-[var(--text)]">{stage.molecules_in}</span>
+            <span className="text-ink">{stage.molecules_in}</span>
           ) : '—'}
         </div>
         <div className="py-3 text-xs text-center">
           {stage.molecules_out != null ? (
-            <span className={filteredTotal > 0 ? 'text-[var(--accent)]' : 'text-[var(--success)]'}>
+            <span className="text-ink">
               {stage.molecules_out}
-              {filteredTotal > 0 && <span className="text-[var(--destructive)]"> (−{filteredTotal})</span>}
+              {filteredTotal > 0 && <span className="text-danger"> (−{filteredTotal})</span>}
             </span>
           ) : '—'}
         </div>
-        <div className="py-3 text-xs text-center text-[var(--text-muted)]">
+        <div className="py-3 text-xs text-center text-ink-subtle">
           {stage.credits_consumed ? `${stage.credits_consumed} cr` : '—'}
         </div>
         <div className="py-3 text-center">
           {stage.human_reviewed === true && (
-            <span className="text-[10px] px-1.5 py-0.5 bg-green-500/10 text-green-600" title="Human reviewed">Reviewed</span>
+            <span title="Human reviewed"><Status tone="success">Reviewed</Status></span>
           )}
           {stage.human_reviewed === false && (
-            <span className="text-[10px] px-1.5 py-0.5 bg-amber-500/10 text-amber-600" title="Autonomous — not reviewed">Auto</span>
+            <span title="Autonomous — not reviewed"><Status tone="warning">Auto</Status></span>
           )}
           {stage.human_reviewed == null && hasHuman && (
-            <span className="text-[10px] px-1 py-0.5 bg-[var(--accent)]/10 text-[var(--accent)]" title="Legacy — review status unknown">👤</span>
+            <span title="Legacy — review status unknown"><UserRound className="mx-auto h-4 w-4 text-ink-subtle" role="img" aria-label="Review status unknown" /></span>
           )}
         </div>
       </div>
 
       {expanded && (
-        <div className="px-6 py-4 bg-[var(--bg-warm)] space-y-3 text-xs">
+        <div className="px-6 py-4 bg-surface space-y-3 text-xs">
           {/* AI Recommendation */}
           {stage.ai_recommendation && (
             <div>
-              <span className="font-medium text-[var(--text-muted)] uppercase text-[10px] tracking-wider">AI Recommendation</span>
-              <p className="text-[var(--text-soft)] mt-1">{stage.ai_recommendation}</p>
+              <span className="text-xs font-medium text-ink">AI recommendation</span>
+              <p className="text-ink-muted mt-1">{stage.ai_recommendation}</p>
             </div>
           )}
 
           {/* Human Decision */}
           {stage.human_decision && (
             <div>
-              <span className="font-medium text-[var(--accent)] uppercase text-[10px] tracking-wider">Human Decision</span>
-              <p className="text-[var(--text)] mt-1 font-medium">{stage.human_decision}</p>
+              <span className="text-xs font-medium text-ink">Human decision</span>
+              <p className="text-ink mt-1 font-medium">{stage.human_decision}</p>
               {stage.human_prompt && (
-                <p className="text-[var(--text-muted)] mt-1 italic">&ldquo;{stage.human_prompt}&rdquo;</p>
+                <p className="text-ink-subtle mt-1">&ldquo;{stage.human_prompt}&rdquo;</p>
               )}
               {stage.decision_reasoning && (
-                <p className="text-[var(--text-soft)] mt-1">Reasoning: {stage.decision_reasoning}</p>
+                <p className="text-ink-muted mt-1">Reasoning: {stage.decision_reasoning}</p>
               )}
             </div>
           )}
@@ -91,12 +92,10 @@ function StageRow({ stage, expanded, onToggle }: { stage: any; expanded: boolean
           {/* Filtering breakdown */}
           {filteredTotal > 0 && (
             <div>
-              <span className="font-medium text-[var(--text-muted)] uppercase text-[10px] tracking-wider">Molecules Filtered</span>
+              <span className="text-xs font-medium text-ink">Molecules filtered</span>
               <div className="flex flex-wrap gap-2 mt-1">
                 {Object.entries(filtered).map(([reason, count]) => (
-                  <span key={reason} className="px-2 py-0.5 bg-[var(--destructive)]/10 text-[var(--destructive)] text-[10px]">
-                    {String(count)} {reason.replace(/_/g, ' ')}
-                  </span>
+                  <span key={reason} className="px-2 py-0.5 bg-bg border border-border rounded-sm">{String(count)} {reason.replace(/_/g, ' ')}</span>
                 ))}
               </div>
             </div>
@@ -105,7 +104,7 @@ function StageRow({ stage, expanded, onToggle }: { stage: any; expanded: boolean
           {/* System metadata.
            *
            * `surface` and `client` get special treatment — surface as a
-           * coloured chip (drives the analytics slice the user actually
+           * tag (drives the analytics slice the user actually
            * cares about: "which client made this call?"), client as a
            * smaller secondary line under it. Everything else in
            * system_metadata still falls through to the generic key/value
@@ -122,20 +121,19 @@ function StageRow({ stage, expanded, onToggle }: { stage: any; expanded: boolean
             const restEntries = Object.entries(rest);
             return (
               <div>
-                <span className="font-medium text-[var(--text-muted)] uppercase text-[10px] tracking-wider">System Preparation</span>
+                <span className="text-xs font-medium text-ink">System preparation</span>
                 {(hasSurface || hasClient) && (
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                     {hasSurface && (
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium ${SURFACE_TONE_CLASSES[surface.meta.tone]}`}
-                            title={surface.raw}>
-                        <span aria-hidden="true">{surface.meta.icon}</span>
-                        <span>{surface.meta.label}</span>
-                      </span>
+                      <Tag accent={surface.known} title={surface.raw}>
+                        <surface.meta.icon className="h-3.5 w-3.5" aria-hidden />
+                        {surface.meta.label}
+                      </Tag>
                     )}
                     {hasClient && (
-                      <span className="text-[11px] text-[var(--text-muted)]">
-                        <span className="text-[var(--text-muted)]/70">client:</span>{' '}
-                        <span className="text-[var(--text)]">{client}</span>
+                      <span className="text-xs text-ink-subtle">
+                        <span className="text-ink-subtle/70">client:</span>{' '}
+                        <span className="text-ink">{client}</span>
                       </span>
                     )}
                   </div>
@@ -144,8 +142,8 @@ function StageRow({ stage, expanded, onToggle }: { stage: any; expanded: boolean
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-1">
                     {restEntries.map(([k, v]) => (
                       <div key={k}>
-                        <span className="text-[var(--text-muted)]">{k.replace(/_/g, ' ')}:</span>{' '}
-                        <span className="text-[var(--text)]">{typeof v === 'object' ? JSON.stringify(v) : String(v)}</span>
+                        <span className="text-ink-subtle">{k.replace(/_/g, ' ')}:</span>{' '}
+                        <span className="text-ink">{typeof v === 'object' ? JSON.stringify(v) : String(v)}</span>
                       </div>
                     ))}
                   </div>
@@ -157,8 +155,8 @@ function StageRow({ stage, expanded, onToggle }: { stage: any; expanded: boolean
           {/* Curation method */}
           {stage.curation_method && (
             <div>
-              <span className="font-medium text-[var(--text-muted)] uppercase text-[10px] tracking-wider">Curation Method</span>
-              <pre className="text-[10px] text-[var(--text-soft)] bg-[var(--card)] p-2 border border-[var(--border)] mt-1 overflow-x-auto">
+              <span className="text-xs font-medium text-ink">Curation method</span>
+              <pre className="text-xs text-ink-muted bg-bg p-2 border border-border mt-1 overflow-x-auto">
                 {JSON.stringify(stage.curation_method, null, 2)}
               </pre>
             </div>
@@ -167,8 +165,8 @@ function StageRow({ stage, expanded, onToggle }: { stage: any; expanded: boolean
           {/* Tool arguments */}
           {stage.tool_arguments && (
             <div>
-              <span className="font-medium text-[var(--text-muted)] uppercase text-[10px] tracking-wider">Tool Arguments</span>
-              <pre className="text-[10px] text-[var(--text-soft)] bg-[var(--card)] p-2 border border-[var(--border)] mt-1 overflow-x-auto">
+              <span className="text-xs font-medium text-ink">Tool arguments</span>
+              <pre className="text-xs text-ink-muted bg-bg p-2 border border-border mt-1 overflow-x-auto">
                 {JSON.stringify(stage.tool_arguments, null, 2)}
               </pre>
             </div>
@@ -177,10 +175,10 @@ function StageRow({ stage, expanded, onToggle }: { stage: any; expanded: boolean
           {/* Context forward */}
           {stage.context_forward && (
             <div>
-              <span className="font-medium text-[var(--text-muted)] uppercase text-[10px] tracking-wider">Context → Next Stage</span>
+              <span className="text-xs font-medium text-ink">Context for the next stage</span>
               <div className="flex flex-wrap gap-2 mt-1">
                 {Object.entries(stage.context_forward).map(([k, v]) => (
-                  <span key={k} className="px-2 py-0.5 bg-[var(--bg-warm)] border border-[var(--border)] text-[10px]">
+                  <span key={k} className="px-2 py-0.5 bg-surface border border-border text-xs">
                     {k}: {typeof v === 'string' && v.length > 40 ? v.slice(0, 40) + '...' : String(v)}
                   </span>
                 ))}
@@ -189,7 +187,7 @@ function StageRow({ stage, expanded, onToggle }: { stage: any; expanded: boolean
           )}
 
           {/* Timestamp */}
-          <div className="text-[var(--text-muted)]">
+          <div className="text-ink-subtle">
             <Clock className="h-3 w-3 inline mr-1" />{formatTime(stage.timestamp)}
             {stage.execution_time_ms && ` · ${stage.execution_time_ms}ms`}
           </div>
@@ -214,24 +212,24 @@ export function FunnelDetail({ funnelId, onCollapse }: { funnelId: string; onCol
 
   const collapseAllStages = () => setExpandedStages(new Set());
 
-  if (isLoading) return <div className="px-6 py-4 text-sm text-[var(--text-muted)]">Loading audit log...</div>;
-  if (error) return <div className="px-6 py-4 text-sm text-[var(--destructive)]">Failed to load audit: {(error as Error).message}</div>;
-  if (!data?.stages?.length) return <div className="px-6 py-4 text-sm text-[var(--text-muted)]">No audit data.</div>;
+  if (isLoading) return <div className="px-6 py-4 text-sm text-ink-subtle">Loading audit log...</div>;
+  if (error) return <div className="px-6 py-4 text-sm text-danger">Failed to load audit: {(error as Error).message}</div>;
+  if (!data?.stages?.length) return <div className="px-6 py-4 text-sm text-ink-subtle">No audit data.</div>;
 
   const stages = data.stages;
 
   return (
-    <div className="border-t border-[var(--border)] bg-[var(--bg)] ml-6 border-l-2 border-l-[var(--accent)]/30">
+    <div className="bg-bg">
       {/* Summary bar */}
-      <div className="px-6 py-3 bg-[var(--bg-warm)] flex items-center gap-4 text-xs border-b border-[var(--border)]">
-        <span className="text-[var(--text-muted)]">{stages.length} stages</span>
-        <span className="text-[var(--text-muted)]">{data.total_credits?.toFixed(1)} credits</span>
-        <span className="text-[var(--text-muted)]">{formatTime(stages[0]?.timestamp)} → {formatTime(stages[stages.length - 1]?.timestamp)}</span>
+      <div className="px-6 py-3 bg-surface flex items-center gap-4 text-xs border-b border-border">
+        <span className="text-ink-subtle">{stages.length} stages</span>
+        <span className="text-ink-subtle">{data.total_credits?.toFixed(1)} credits</span>
+        <span className="text-ink-subtle">{formatTime(stages[0]?.timestamp)} → {formatTime(stages[stages.length - 1]?.timestamp)}</span>
         <div className="ml-auto flex items-center gap-2">
           {expandedStages.size > 0 && (
             <button
               onClick={collapseAllStages}
-              className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
+              className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-ink-subtle hover:text-link transition-colors"
             >
               <X className="h-3 w-3" />
               Collapse all
@@ -240,7 +238,7 @@ export function FunnelDetail({ funnelId, onCollapse }: { funnelId: string; onCol
           {onCollapse && (
             <button
               onClick={onCollapse}
-              className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
+              className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-ink-subtle hover:text-link transition-colors"
               title="Close funnel"
             >
               <ChevronUp className="h-3 w-3" />
@@ -252,8 +250,8 @@ export function FunnelDetail({ funnelId, onCollapse }: { funnelId: string; onCol
 
       {/* Stage header */}
       <div
-        className="grid text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wider border-b border-[var(--border)] bg-[var(--bg-warm)]"
-        style={{ gridTemplateColumns: '32px 40px 1fr 80px 80px 80px 80px' }}
+        className="grid text-xs font-medium text-ink-subtle border-b border-border bg-surface"
+        style={{ gridTemplateColumns: '32px 40px 1fr 80px 80px 80px 120px' }}
       >
         <div className="px-2 py-2" />
         <div className="py-2 text-center">#</div>
@@ -261,7 +259,7 @@ export function FunnelDetail({ funnelId, onCollapse }: { funnelId: string; onCol
         <div className="py-2 text-center">In</div>
         <div className="py-2 text-center">Out</div>
         <div className="py-2 text-center">Cost</div>
-        <div className="py-2 text-center text-[10px] uppercase tracking-wider" title="Human review status">Review</div>
+        <div className="py-2 text-center text-xs" title="Human review status">Review</div>
       </div>
 
       {/* Stage rows — scrollable container */}

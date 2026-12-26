@@ -1,8 +1,8 @@
 {
   "name": "NovoMCP",
-  "short_name": "NQN",
+  "short_name": "NovoMCP",
   "description": "The computational chemistry engine for drug discovery and materials science.",
-  "theme_color": "#3B82F6",
+  "theme_color": "#0A241C",
   "background_color": "#ffffff",
   "display": "standalone",
   "orientation": "portrait",

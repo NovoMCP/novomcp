@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { FlaskConical, ShieldCheck, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
 import { useCapabilities } from '@/core/api/useCapabilities';
+import { buttonVariants } from '@/ui/components/Button';
+import { Status, type StatusTone } from '@/ui/components/Status';
 
 // Molecule profile — the first in-app science surface. Paste a SMILES, get the
 // properties the engine computes locally (RDKit). The result leads with a
@@ -46,6 +48,14 @@ function fmt(v: number | boolean | undefined): string {
   if (typeof v === 'boolean') return v ? 'yes' : 'no';
   if (typeof v !== 'number') return '—';
   return Number.isInteger(v) ? String(v) : v.toFixed(3).replace(/\.?0+$/, '');
+}
+
+// herg_blocker_probability -> "hERG blocker probability"
+const ACRONYMS: Record<string, string> = { herg: 'hERG', bbb: 'BBB', pgp: 'P-gp', ppbr: 'PPBR', vdss: 'VDss', caco2: 'Caco-2', ames: 'Ames', dili: 'DILI' };
+function admetLabel(key: string): string {
+  const words = key.split('_').map((w) => ACRONYMS[w.toLowerCase()] ?? (/^cyp\d/i.test(w) ? w.toUpperCase() : w));
+  const text = words.join(' ');
+  return words[0] === 'hERG' ? text : text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export default function ProfilePage() {
@@ -92,10 +102,10 @@ export default function ProfilePage() {
     <div className="max-w-4xl">
       {/* header */}
       <div>
-        <h1 className="text-2xl text-[var(--text)]" style={{ fontFamily: 'var(--serif)', fontWeight: 500 }}>
-          Molecule Profile
+        <h1 className="heading-3 text-ink">
+          Molecule profile
         </h1>
-        <p className="text-sm text-[var(--text-muted)] mt-1">
+        <p className="text-sm text-ink-subtle mt-1">
           Paste a SMILES to get computed properties in about a second — no account, no key.
         </p>
       </div>
@@ -106,9 +116,9 @@ export default function ProfilePage() {
           e.preventDefault();
           run(smiles);
         }}
-        className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 mt-6"
+        className="bg-bg border border-border rounded-md p-5 mt-6"
       >
-        <label className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-2">SMILES</label>
+        <label className="block text-sm font-medium text-ink mb-2">SMILES</label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
             type="text"
@@ -116,19 +126,19 @@ export default function ProfilePage() {
             onChange={(e) => setSmiles(e.target.value)}
             spellCheck={false}
             placeholder="e.g. CC(=O)Oc1ccccc1C(=O)O"
-            className="flex-1 px-3 py-2.5 bg-[var(--bg-warm)] border border-[var(--border)] rounded text-[var(--text)] font-mono text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
+            className="field flex-1 font-mono"
           />
           <button
             type="submit"
             disabled={loading || !smiles.trim()}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[var(--accent)] rounded hover:brightness-105 transition disabled:opacity-50"
+            className={buttonVariants({ variant: 'primary' })}
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
             {loading ? 'Profiling…' : 'Profile'}
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-2 pt-3">
-          <span className="text-xs text-[var(--text-muted)]">Try:</span>
+          <span className="text-xs text-ink-subtle">Try:</span>
           {EXAMPLES.map((ex) => (
             <button
               key={ex.name}
@@ -137,7 +147,7 @@ export default function ProfilePage() {
                 setSmiles(ex.smiles);
                 run(ex.smiles);
               }}
-              className="text-xs px-2.5 py-1 border border-[var(--border)] rounded text-[var(--text-soft)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
             >
               {ex.name}
             </button>
@@ -146,14 +156,14 @@ export default function ProfilePage() {
       </form>
 
       {error && (
-        <div className="flex items-start gap-2 px-4 py-3 mt-5 border border-[var(--destructive)]/30 bg-[var(--destructive)]/5 rounded-lg text-sm text-[var(--destructive)]">
+        <div className="flex items-start gap-2 px-4 py-3 mt-5 bg-danger-bg rounded-md text-sm text-danger">
           <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {!result && !error && !loading && (
-        <div className="border border-dashed border-[var(--border)] rounded-lg px-6 py-12 mt-5 text-center text-sm text-[var(--text-muted)]">
+        <div className="border border-dashed border-border rounded-md px-6 py-12 mt-5 text-center text-sm text-ink-subtle">
           Enter a SMILES above and press Profile. Properties are computed locally by the engine; ADMET needs your
           ADMET service, and compliance checks need NovoMCP compliance or another compliance service, both set in Connections.
         </div>
@@ -162,25 +172,25 @@ export default function ProfilePage() {
       {result && props && (
         <div className="mt-6 space-y-5">
           {/* summary strip — headline numbers */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[var(--border)] border border-[var(--border)] rounded-lg overflow-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-border border border-border rounded-md overflow-hidden">
             {SUMMARY.map((s) => (
-              <div key={s.key} className="bg-[var(--card)] px-5 py-5">
-                <p className="text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">{s.label}</p>
-                <p className="text-2xl text-[var(--text)] mt-1.5 tabular-nums" style={{ fontFamily: 'var(--serif)' }}>
+              <div key={s.key} className="bg-bg px-5 py-5">
+                <p className="text-xs text-ink-subtle">{s.label}</p>
+                <p className="heading-3 text-ink mt-1.5">
                   {fmt(props[s.key])}
                   {s.unit && props[s.key] !== undefined && (
-                    <span className="text-xs text-[var(--text-muted)] ml-1">{s.unit}</span>
+                    <span className="text-xs text-ink-subtle ml-1">{s.unit}</span>
                   )}
                 </p>
               </div>
             ))}
-            <div className="bg-[var(--card)] px-5 py-5">
-              <p className="text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">Lipinski</p>
-              <p className="text-2xl mt-1.5" style={{ fontFamily: 'var(--serif)' }}>
+            <div className="bg-bg px-5 py-5">
+              <p className="text-xs text-ink-subtle">Lipinski</p>
+              <p className="mt-2">
                 {lipinskiPass ? (
-                  <span className="text-emerald-500">Pass</span>
+                  <Status tone="success">Pass</Status>
                 ) : (
-                  <span className="text-[var(--destructive)]">Fail</span>
+                  <Status tone="danger">Fail</Status>
                 )}
               </p>
             </div>
@@ -191,10 +201,10 @@ export default function ProfilePage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-5">
               {DETAIL.map(({ key, label, unit }) => (
                 <div key={key}>
-                  <p className="text-[10.5px] uppercase tracking-wider text-[var(--text-muted)] mb-1">{label}</p>
-                  <p className="text-[15px] text-[var(--text)] tabular-nums">
+                  <p className="text-xs text-ink-subtle mb-1">{label}</p>
+                  <p className="text-sm text-ink tabular-nums">
                     {fmt(props[key])}
-                    {unit && props[key] !== undefined && <span className="text-xs text-[var(--text-muted)] ml-1">{unit}</span>}
+                    {unit && props[key] !== undefined && <span className="text-xs text-ink-subtle ml-1">{unit}</span>}
                   </p>
                 </div>
               ))}
@@ -207,8 +217,8 @@ export default function ProfilePage() {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-5">
                 {admetEntries.map(([k, v]) => (
                   <div key={k}>
-                    <p className="text-[10.5px] uppercase tracking-wider text-[var(--text-muted)] mb-1">{k.replace(/_/g, ' ')}</p>
-                    <p className="text-[15px] text-[var(--text)] tabular-nums">{typeof v === 'number' ? fmt(v) : String(v)}</p>
+                    <p className="text-xs text-ink-subtle mb-1">{admetLabel(k)}</p>
+                    <p className="text-sm text-ink tabular-nums">{typeof v === 'number' ? fmt(v) : String(v)}</p>
                   </div>
                 ))}
               </div>
@@ -241,13 +251,13 @@ export default function ProfilePage() {
 
 function Panel({ title, note, icon, children }: { title: string; note?: string; icon?: ReactNode; children: ReactNode }) {
   return (
-    <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
-      <div className="px-6 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
-        <h2 className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-2">
-          {icon && <span className="text-[var(--text-muted)]">{icon}</span>}
+    <div className="bg-bg border border-border rounded-md overflow-hidden">
+      <div className="px-6 py-3.5 border-b border-border flex items-center justify-between">
+        <h2 className="heading-4 text-ink flex items-center gap-2">
+          {icon && <span className="text-ink-subtle">{icon}</span>}
           {title}
         </h2>
-        {note && <span className="text-xs text-[var(--text-muted)] font-mono">{note}</span>}
+        {note && <span className="text-xs text-ink-subtle font-mono">{note}</span>}
       </div>
       <div className="px-6 py-5">{children}</div>
     </div>
@@ -262,15 +272,15 @@ const USES = ['research', 'pharmaceutical'];
 // The hosted service reports PROCEED / CAUTION / STOP; its raw statuses
 // (PASS, CONDITIONAL, REVIEW_REQUIRED, BLOCKED, ...) are listed for services
 // that pass them through.
-const STATUS_TONE: Record<string, string> = {
-  PROCEED: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10',
-  CAUTION: 'text-amber-500 border-amber-500/30 bg-amber-500/10',
-  STOP: 'text-[var(--destructive)] border-[var(--destructive)]/30 bg-[var(--destructive)]/10',
-  PASS: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10',
-  PASS_WITH_WARNINGS: 'text-amber-500 border-amber-500/30 bg-amber-500/10',
-  CONDITIONAL: 'text-amber-500 border-amber-500/30 bg-amber-500/10',
-  REVIEW_REQUIRED: 'text-amber-500 border-amber-500/30 bg-amber-500/10',
-  BLOCKED: 'text-[var(--destructive)] border-[var(--destructive)]/30 bg-[var(--destructive)]/10',
+const STATUS_TONE: Record<string, StatusTone> = {
+  PROCEED: 'success',
+  CAUTION: 'warning',
+  STOP: 'danger',
+  PASS: 'success',
+  PASS_WITH_WARNINGS: 'warning',
+  CONDITIONAL: 'warning',
+  REVIEW_REQUIRED: 'warning',
+  BLOCKED: 'danger',
 };
 
 function ComplianceCheck({ smiles, hosted, keyRejected }: { smiles: string; hosted: boolean; keyRejected: boolean }) {
@@ -307,8 +317,8 @@ function ComplianceCheck({ smiles, hosted, keyRejected }: { smiles: string; host
   if (keyRejected) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-amber-500">The compliance service refused the API key, so checks would fail.</p>
-        <Link href="/connections" className="inline-flex items-center gap-1.5 text-sm text-[var(--accent)] hover:underline">
+        <p className="text-sm text-warning">The compliance service refused the API key, so checks would fail.</p>
+        <Link href="/connections" className="inline-flex items-center gap-1.5 text-sm text-link hover:underline">
           Update the key in Connections <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
@@ -324,18 +334,18 @@ function ComplianceCheck({ smiles, hosted, keyRejected }: { smiles: string; host
   const flags = Array.isArray(rawFlags) ? rawFlags.map(String) : rawFlags ? String(rawFlags).split(/[,;]\s*/).filter(Boolean) : [];
   const recs = Array.isArray(report?.recommendations) ? (report?.recommendations as unknown[]).map(String) : [];
   const select =
-    'px-2.5 py-1.5 bg-[var(--bg-warm)] border border-[var(--border)] rounded text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]';
+    'field';
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex flex-col gap-1.5">
+        <label className="text-sm font-medium text-ink flex flex-col gap-1.5">
           Jurisdiction
           <select value={jurisdiction} onChange={(e) => setJurisdiction(e.target.value)} className={select}>
             {JURISDICTIONS.map((j) => <option key={j} value={j}>{j}</option>)}
           </select>
         </label>
-        <label className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex flex-col gap-1.5">
+        <label className="text-sm font-medium text-ink flex flex-col gap-1.5">
           Intended use
           <select value={intendedUse} onChange={(e) => setIntendedUse(e.target.value)} className={select}>
             {USES.map((u) => <option key={u} value={u}>{u}</option>)}
@@ -345,17 +355,17 @@ function ComplianceCheck({ smiles, hosted, keyRejected }: { smiles: string; host
           type="button"
           onClick={check}
           disabled={running}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[var(--accent)] rounded hover:brightness-105 transition disabled:opacity-50"
+          className={buttonVariants({ variant: 'secondary' })}
         >
           {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
           {running ? 'Checking…' : 'Run compliance check'}
         </button>
       </div>
       {hosted && (
-        <p className="text-xs text-[var(--text-muted)]">NovoMCP compliance on api.novomcp.com: each check is billed to the account that owns your API key.</p>
+        <p className="text-xs text-ink-subtle">NovoMCP compliance on api.novomcp.com: each check is billed to the account that owns your API key.</p>
       )}
       {error && (
-        <p className="flex items-start gap-1.5 text-sm text-[var(--destructive)]">
+        <p className="flex items-start gap-1.5 text-sm text-danger">
           <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
           {error}
         </p>
@@ -364,21 +374,19 @@ function ComplianceCheck({ smiles, hosted, keyRejected }: { smiles: string; host
         <div className="flex flex-col gap-3">
           {status && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${STATUS_TONE[status] ?? STATUS_TONE.REVIEW_REQUIRED}`}>
-                {status.replace(/_/g, ' ')}
-              </span>
+              <Status tone={STATUS_TONE[status] ?? 'warning'}>{status.replace(/_/g, ' ')}</Status>
               {flags.map((f) => (
-                <span key={f} className="text-xs font-mono px-2 py-0.5 rounded border border-[var(--border)] text-[var(--text-soft)]">{f}</span>
+                <span key={f} className="text-xs font-mono px-2 py-0.5 rounded-sm border border-border text-ink-muted">{f}</span>
               ))}
             </div>
           )}
           {recs.length > 0 && (
-            <ul className="list-disc pl-5 text-sm text-[var(--text-soft)] space-y-1">
+            <ul className="list-disc pl-5 text-sm text-ink-muted space-y-1">
               {recs.map((r, i) => <li key={i}>{r}</li>)}
             </ul>
           )}
           {!status && (
-            <pre className="text-xs font-mono text-[var(--text-soft)] bg-[var(--bg-warm)] border border-[var(--border)] rounded p-3 overflow-x-auto max-h-64">
+            <pre className="text-xs font-mono text-ink-muted bg-surface border border-border rounded-sm p-3 overflow-x-auto max-h-64">
               {JSON.stringify(report, null, 2)}
             </pre>
           )}
@@ -390,12 +398,12 @@ function ComplianceCheck({ smiles, hosted, keyRejected }: { smiles: string; host
 
 function NotWired({ text, wired }: { text: string; wired: boolean }) {
   if (wired) {
-    return <p className="text-sm text-[var(--text-muted)]">Service connected, but it returned no data for this molecule.</p>;
+    return <p className="text-sm text-ink-subtle">Service connected, but it returned no data for this molecule.</p>;
   }
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="text-sm text-[var(--text-muted)]">{text}</p>
-      <Link href="/connections" className="inline-flex items-center gap-1.5 text-sm text-[var(--accent)] hover:underline">
+      <p className="text-sm text-ink-subtle">{text}</p>
+      <Link href="/connections" className="inline-flex items-center gap-1.5 text-sm text-link hover:underline">
         Connect it in Connections <ArrowRight className="h-3.5 w-3.5" />
       </Link>
     </div>

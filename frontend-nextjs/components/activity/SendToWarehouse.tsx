@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Check, Database, Loader2, X } from 'lucide-react';
+import { buttonVariants } from '@/ui/components/Button';
 
 // "Send to warehouse": writes Activity (filtered calls, or one run's timeline)
 // to a saved Snowflake or Databricks connection via /api/local/export. The
@@ -90,13 +91,13 @@ export default function SendToWarehouse({
 
   const trigger =
     variant === 'link' ? (
-      <button onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline">
+      <button onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-1 text-link hover:underline">
         <Database className="h-3.5 w-3.5" /> Send to warehouse
       </button>
     ) : (
       <button
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 px-3 py-2 text-sm border border-[var(--border)] rounded text-[var(--text-soft)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+        className={buttonVariants({ variant: 'secondary' })}
         title="Write this activity to a Snowflake or Databricks table"
       >
         <Database className="h-4 w-4" /> Send to warehouse
@@ -107,24 +108,24 @@ export default function SendToWarehouse({
     <div ref={ref} className="relative inline-block text-left">
       {trigger}
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-80 bg-[var(--card)] border border-[var(--border)] rounded-md shadow-lg p-4 text-sm">
+        <div className="absolute right-0 z-20 mt-2 w-80 bg-bg border border-border rounded-md shadow-overlay p-4 text-sm">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-[var(--text)] font-medium">
+            <p className="text-ink font-medium">
               {payload.kind === 'run' ? 'Send this run' : 'Send these calls'} to a warehouse
             </p>
-            <button onClick={() => setOpen(false)} className="text-[var(--text-muted)] hover:text-[var(--text)]" aria-label="Close">
+            <button onClick={() => setOpen(false)} className="text-ink-subtle hover:text-ink" aria-label="Close">
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {conns === null ? (
-            <p className="mt-3 text-[var(--text-muted)] flex items-center gap-2">
+            <p className="mt-3 text-ink-subtle flex items-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading connections…
             </p>
           ) : conns.length === 0 ? (
-            <p className="mt-3 text-[var(--text-muted)]">
+            <p className="mt-3 text-ink-subtle">
               No warehouse connected yet.{' '}
-              <Link href="/connections" className="text-[var(--accent)] hover:underline">
+              <Link href="/connections" className="text-link hover:underline">
                 Add Snowflake or Databricks
               </Link>{' '}
               on the Connections page.
@@ -132,11 +133,11 @@ export default function SendToWarehouse({
           ) : (
             <div className="mt-3 space-y-3">
               <label className="block">
-                <span className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Connection</span>
+                <span className="font-medium text-ink">Connection</span>
                 <select
                   value={connId}
                   onChange={(e) => setConnId(e.target.value)}
-                  className="mt-1 w-full bg-[var(--bg)] border border-[var(--border)] rounded px-2 py-1.5 text-[var(--text)]"
+                  className="field mt-1 w-full"
                 >
                   {conns.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -146,16 +147,16 @@ export default function SendToWarehouse({
                 </select>
               </label>
               <label className="block">
-                <span className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Table</span>
+                <span className="font-medium text-ink">Table</span>
                 <input
                   value={table}
                   onChange={(e) => setTable(e.target.value)}
-                  className="mt-1 w-full bg-[var(--bg)] border border-[var(--border)] rounded px-2 py-1.5 font-mono text-xs text-[var(--text)]"
+                  className="field mt-1 w-full font-mono"
                   placeholder="table, schema.table or database.schema.table"
                 />
-                <span className="text-xs text-[var(--text-muted)]">Created if it doesn&rsquo;t exist.</span>
+                <span className="text-xs text-ink-subtle">Created if it doesn&rsquo;t exist.</span>
               </label>
-              <div className="flex gap-4 text-xs text-[var(--text-soft)]">
+              <div className="flex gap-4 text-xs text-ink-muted">
                 {(['append', 'replace'] as const).map((m) => (
                   <label key={m} className="inline-flex items-center gap-1.5">
                     <input type="radio" checked={mode === m} onChange={() => setMode(m)} />
@@ -166,14 +167,14 @@ export default function SendToWarehouse({
               <button
                 onClick={send}
                 disabled={busy || !connId || !table.trim()}
-                className="w-full inline-flex justify-center items-center gap-1.5 px-3 py-2 font-medium text-white bg-[var(--accent)] rounded hover:brightness-105 disabled:opacity-50 transition"
+                className={buttonVariants({ variant: 'primary', className: 'w-full' })}
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
                 {busy ? 'Sending…' : 'Send'}
               </button>
               {result &&
                 (result.success ? (
-                  <p className="text-emerald-600 flex items-start gap-1.5">
+                  <p className="text-success flex items-start gap-1.5">
                     <Check className="h-4 w-4 mt-0.5 shrink-0" />
                     <span>
                       Wrote {result.rows_written} {result.rows_written === 1 ? 'row' : 'rows'} to{' '}
@@ -181,12 +182,12 @@ export default function SendToWarehouse({
                     </span>
                   </p>
                 ) : (
-                  <p className="text-amber-600 break-words">
+                  <p className="text-danger break-words">
                     {result.rows_written ? `Wrote ${result.rows_written}, ${result.rows_failed} failed. ` : ''}
                     {result.error || 'The export failed.'}
                   </p>
                 ))}
-              <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+              <p className="text-xs text-ink-subtle leading-relaxed">
                 Each row also records who sent it and when (_exported_by, _export_id, _exported_at). Free here; your
                 warehouse bills its own usage.
               </p>

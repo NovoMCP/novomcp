@@ -5,6 +5,8 @@ import { Download, Search, Loader2, ChevronDown, ChevronRight, Copy, Check, X } 
 import RunsView from '@/components/activity/RunsView';
 import SendToWarehouse from '@/components/activity/SendToWarehouse';
 import { describeDataEvent } from '@/components/activity/dataEvents';
+import { buttonVariants } from '@/ui/components/Button';
+import { CallMark } from '@/ui/components/Status';
 
 // Activity — every tool call this install has run, read from the engine's
 // local audit log (~/.novo/audit.jsonl). Filter it, open a call to see exactly
@@ -39,7 +41,7 @@ interface AuditResp {
 const PAGE = 50;
 
 const select =
-  'px-2.5 py-2 bg-[var(--bg-warm)] border border-[var(--border)] rounded text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]';
+  'field';
 
 function query(f: { tool: string; status: string; run: string; q: string }, extra: Record<string, string>) {
   const p = new URLSearchParams(extra);
@@ -113,25 +115,25 @@ export default function ActivityPage() {
     <div className="max-w-6xl">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl text-[var(--text)]" style={{ fontFamily: 'var(--serif)', fontWeight: 500 }}>
+          <h1 className="heading-3 text-ink">
             Activity
           </h1>
-          <p className="text-sm text-[var(--text-muted)] mt-1 max-w-2xl">
+          <p className="text-sm text-ink-subtle mt-1 max-w-2xl">
             Every tool call this install has run: what went in, what came back. Open a call to copy it and run it
             again, or download the history for a spreadsheet or your own analysis. Runs shows each run as a
             timeline, with the stages it saved and the decisions behind them.
           </p>
         </div>
-        <div className={`flex gap-2 shrink-0 ${view === 'calls' ? '' : 'invisible'}`}>
+        <div className={`flex flex-wrap gap-2 shrink-0 ${view === 'calls' ? '' : 'invisible'}`}>
           <a
             href={query(filters, { format: 'csv' })}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-[var(--accent)] rounded hover:brightness-105 transition"
+            className={buttonVariants({ variant: 'primary' })}
           >
             <Download className="h-4 w-4" /> Download CSV
           </a>
           <a
             href={query(filters, { format: 'jsonl' })}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm border border-[var(--border)] rounded text-[var(--text-soft)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+            className={buttonVariants({ variant: 'secondary' })}
             title="The raw log lines (JSON lines), for scripts and notebooks"
           >
             <Download className="h-4 w-4" /> Raw log
@@ -141,15 +143,15 @@ export default function ActivityPage() {
       </div>
 
       {/* view tabs */}
-      <div className="flex gap-1 mt-6 border-b border-[var(--border)]" role="tablist">
+      <div className="flex gap-1 mt-6 border-b border-border" role="tablist">
         {(['calls', 'runs'] as const).map((v) => (
           <button
             key={v}
             role="tab"
             aria-selected={view === v}
             onClick={() => setView(v)}
-            className={`px-3.5 py-2.5 text-[13.5px] border-b-2 -mb-px transition-colors ${
-              view === v ? 'border-[var(--accent)] text-[var(--text)]' : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-soft)]'
+            className={`px-3.5 py-2.5 text-sm border-b-2 -mb-px transition-colors ${
+              view === v ? 'border-action text-ink font-medium' : 'border-transparent text-ink-subtle hover:text-ink-muted'
             }`}
           >
             {v === 'calls' ? 'Calls' : 'Runs'}
@@ -158,7 +160,7 @@ export default function ActivityPage() {
       </div>
 
       {view === 'runs' ? (
-        <div className="mt-4 bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div className="mt-4 bg-bg border border-border rounded-md overflow-hidden">
           <RunsView
             onShowCalls={(runId) => {
               setFilters((f) => ({ ...f, run: runId }));
@@ -171,13 +173,13 @@ export default function ActivityPage() {
           {/* filters */}
           <div className="flex flex-wrap items-center gap-2 mt-4">
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+              <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-subtle" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search SMILES, tools, results…"
                 spellCheck={false}
-                className="w-full pl-8 pr-3 py-2 bg-[var(--bg-warm)] border border-[var(--border)] rounded text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                className="field w-full pl-9!"
               />
             </div>
             <select value={filters.tool} onChange={(e) => set('tool', e.target.value)} className={select} aria-label="Tool">
@@ -196,7 +198,7 @@ export default function ActivityPage() {
             {filters.run && (
               <button
                 onClick={() => set('run', '')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono border border-[var(--accent)]/40 text-[var(--accent)] rounded-full"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono bg-accent-bg text-accent rounded-full cursor-pointer"
                 title="Showing one run; click to show all"
               >
                 run {filters.run.slice(-8)} <X className="h-3 w-3" />
@@ -204,7 +206,7 @@ export default function ActivityPage() {
             )}
           </div>
 
-          <p className="text-xs text-[var(--text-muted)] mt-3">
+          <p className="text-xs text-ink-subtle mt-3">
             {loading && entries.length === 0 ? 'Loading…' : `${total} ${total === 1 ? 'call' : 'calls'}`}
             {data?.audit_path && (
               <span className="font-mono"> · {data.audit_path.replace(/^.*\/\.novo/, '~/.novo')}</span>
@@ -212,9 +214,9 @@ export default function ActivityPage() {
           </p>
 
           {/* table */}
-          <div className="mt-3 bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-x-auto">
+          <div className="mt-3 bg-bg border border-border rounded-md overflow-x-auto">
             {!loading && entries.length === 0 ? (
-              <div className="px-6 py-12 text-center text-sm text-[var(--text-muted)]">
+              <div className="px-6 py-12 text-center text-sm text-ink-subtle">
                 {data?.error === 'no_audit_yet' || total === 0
                   ? 'No tool calls yet. Profile a molecule or connect an MCP client, and each call shows up here.'
                   : 'No calls match these filters.'}
@@ -222,14 +224,14 @@ export default function ActivityPage() {
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border)]">
+                  <tr className="text-left text-ink bg-surface border-b border-border whitespace-nowrap">
                     <th className="w-6" />
-                    <th className="px-3 py-2.5 font-normal">Time</th>
-                    <th className="px-3 py-2.5 font-normal">Tool</th>
-                    <th className="px-3 py-2.5 font-normal">Input</th>
-                    <th className="px-3 py-2.5 font-normal">Result</th>
-                    <th className="px-3 py-2.5 font-normal">Run</th>
-                    <th className="px-3 py-2.5 font-normal text-right">Time taken</th>
+                    <th className="px-3 py-2.5 font-medium">Time</th>
+                    <th className="px-3 py-2.5 font-medium">Tool</th>
+                    <th className="px-3 py-2.5 font-medium">Input</th>
+                    <th className="px-3 py-2.5 font-medium">Result</th>
+                    <th className="px-3 py-2.5 font-medium">Run</th>
+                    <th className="px-3 py-2.5 font-medium text-right">Time taken</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -242,26 +244,24 @@ export default function ActivityPage() {
                       <Fragment key={`${e.ts}-${i}`}>
                         <tr
                           onClick={() => setOpen(isOpen ? null : i)}
-                          className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--bg-warm)] cursor-pointer align-top"
+                          className="border-b border-border last:border-0 hover:bg-surface cursor-pointer align-top"
                         >
-                          <td className="pl-3 py-2.5 text-[var(--text-muted)]">
+                          <td className="pl-3 py-2.5 text-ink-subtle">
                             {isOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                           </td>
-                          <td className="px-3 py-2.5 whitespace-nowrap text-[var(--text-soft)]">
+                          <td className="px-3 py-2.5 whitespace-nowrap text-ink-muted">
                             {e.ts ? new Date(e.ts).toLocaleString() : ''}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[13px] text-[var(--text)] whitespace-nowrap">
-                            <span
-                              className={`inline-block h-1.5 w-1.5 rounded-full mr-2 align-middle ${failed ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                            />
+                          <td className="px-3 py-2.5 font-mono text-xs text-ink whitespace-nowrap">
+                            <span className="mr-2"><CallMark failed={failed} /></span>
                             {dv ? dv.label : p.tool ?? e.event}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[12.5px] text-[var(--text-soft)] max-w-[260px] truncate">
+                          <td className="px-3 py-2.5 font-mono text-xs text-ink-muted max-w-[260px] truncate">
                             {dv ? dv.input : inputOf(p.arguments)}
                           </td>
-                          <td className="px-3 py-2.5 text-[var(--text-soft)] max-w-[280px] truncate">
+                          <td className="px-3 py-2.5 text-ink-muted max-w-[280px] truncate">
                             {failed ? (
-                              <span className="text-amber-500">{dv ? dv.result : p.error || 'failed'}</span>
+                              <span className="text-danger">{dv ? dv.result : p.error || 'failed'}</span>
                             ) : dv ? (
                               dv.result
                             ) : (
@@ -275,19 +275,19 @@ export default function ActivityPage() {
                                   ev.stopPropagation();
                                   set('run', p.funnel_id as string);
                                 }}
-                                className="font-mono text-xs text-[var(--accent)] hover:underline"
+                                className="font-mono text-xs text-link hover:underline"
                                 title="Show only this run"
                               >
                                 {p.funnel_id.slice(-8)}
                               </button>
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-right tabular-nums text-[var(--text-muted)] whitespace-nowrap">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-ink-subtle whitespace-nowrap">
                             {typeof p.execution_time_ms === 'number' ? `${(p.execution_time_ms / 1000).toFixed(1)} s` : ''}
                           </td>
                         </tr>
                         {isOpen && (
-                          <tr className="border-b border-[var(--border)] bg-[var(--bg-warm)]">
+                          <tr className="border-b border-border bg-surface">
                             <td />
                             <td colSpan={6} className="px-3 py-4">
                               <Details entry={e} />
@@ -307,7 +307,7 @@ export default function ActivityPage() {
               <button
                 onClick={() => load(entries.length)}
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm border border-[var(--border)] rounded text-[var(--text-soft)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors disabled:opacity-50"
+                className={buttonVariants({ variant: 'secondary' })}
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 Show more ({total - entries.length} older)
@@ -333,8 +333,8 @@ function DataEventDetails({ fields }: { fields: [string, string][] }) {
     <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2 text-sm">
       {fields.map(([k, v]) => (
         <div key={k} className="min-w-0">
-          <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">{k}</dt>
-          <dd className={`break-words ${k === 'Error' ? 'text-amber-500' : 'text-[var(--text)]'} ${/id$|Connection|Table/.test(k) ? 'font-mono text-xs' : ''}`}>
+          <dt className="text-xs text-ink-subtle">{k}</dt>
+          <dd className={`break-words ${k === 'Error' ? 'text-danger' : 'text-ink'} ${/id$|Connection|Table/.test(k) ? 'font-mono text-xs' : ''}`}>
             {v}
           </dd>
         </div>
@@ -362,7 +362,7 @@ function CallDetails({ entry }: { entry: Entry }) {
 
   if (!args) {
     return (
-      <p className="text-sm text-[var(--text-muted)]">
+      <p className="text-sm text-ink-subtle">
         This call was recorded before inputs and results were logged, so only the tool, time and status are known.
       </p>
     );
@@ -372,30 +372,30 @@ function CallDetails({ entry }: { entry: Entry }) {
     <div className="grid gap-4 md:grid-cols-2">
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">What was run</p>
+          <p className="text-xs text-ink-subtle">What was run</p>
           <button
             onClick={copy}
-            className="inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-link hover:underline"
             title="Copy the tool and its arguments, to run it again from any MCP client or the REST API"
           >
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? 'Copied' : 'Copy call'}
           </button>
         </div>
-        <pre className="text-xs font-mono text-[var(--text-soft)] bg-[var(--card)] border border-[var(--border)] rounded p-3 overflow-x-auto max-h-72">
+        <pre className="text-xs font-mono text-ink-muted bg-bg border border-border rounded-sm p-3 overflow-x-auto max-h-72">
           {call}
         </pre>
       </div>
       <div>
-        <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5">What came back</p>
-        <pre className="text-xs font-mono text-[var(--text-soft)] bg-[var(--card)] border border-[var(--border)] rounded p-3 overflow-x-auto max-h-72">
+        <p className="text-xs text-ink-subtle mb-1.5">What came back</p>
+        <pre className="text-xs font-mono text-ink-muted bg-bg border border-border rounded-sm p-3 overflow-x-auto max-h-72">
           {p.success === false
             ? p.error || 'failed'
             : p.outcome
               ? JSON.stringify(p.outcome, null, 2)
               : 'Succeeded; no summary recorded for this tool.'}
         </pre>
-        {p.funnel_id && <p className="text-xs text-[var(--text-muted)] mt-2 font-mono">run {p.funnel_id}</p>}
+        {p.funnel_id && <p className="text-xs text-ink-subtle mt-2 font-mono">run {p.funnel_id}</p>}
       </div>
     </div>
   );

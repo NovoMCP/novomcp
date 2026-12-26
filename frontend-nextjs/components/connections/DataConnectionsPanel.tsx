@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, Pencil, Plus, Trash2, Zap } from 'lucide-react';
 import type { Connector } from '@/core/connectors/registry';
+import { buttonVariants } from '@/ui/components/Button';
 
 // Saved connections for one data connector (Snowflake, Databricks): list them,
 // name them, edit, test or remove each one, or add another. Editing updates the
@@ -110,43 +111,43 @@ export default function DataConnectionsPanel({ connector, onChanged }: { connect
     onChanged();
   };
 
-  if (saved === null) return <div className="mt-7 h-24 bg-[var(--bg-warm)] animate-pulse rounded" />;
+  if (saved === null) return <div className="mt-7 h-24 bg-surface animate-pulse rounded-sm" />;
 
   return (
     <div className="mt-7">
       {saved.length > 0 && (
         <div className="mb-6">
-          <h4 className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Saved connections</h4>
-          <ul className="mt-2 divide-y divide-[var(--border)] border border-[var(--border)] rounded-md">
+          <h4 className="text-sm font-medium text-ink">Saved connections</h4>
+          <ul className="mt-2 divide-y divide-border border border-border rounded-md">
             {saved.map((c) => {
               const t = tests[c.id];
               const active = editing === c.id;
               return (
-                <li key={c.id} className={`px-3 py-2.5 ${active ? 'bg-[var(--accent)]/5' : ''}`}>
+                <li key={c.id} className={`px-3 py-2.5 ${active ? 'bg-surface' : ''}`}>
                   <div className="flex items-center gap-2">
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm text-[var(--text)] truncate">
+                      <div className="text-sm text-ink truncate">
                         {c.displayName && c.displayName !== c.type ? c.displayName : connector.name}
                       </div>
-                      <div className="text-xs font-mono text-[var(--text-muted)] truncate">{whereOf(c)}</div>
+                      <div className="text-xs font-mono text-ink-subtle truncate">{whereOf(c)}</div>
                     </div>
                     <button
                       onClick={() => test(c.id)}
                       disabled={t?.busy}
-                      className="p-1.5 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                      className="p-1.5 text-ink-subtle hover:text-link"
                       title="Test the connection"
                     >
                       {t?.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                     </button>
-                    <button onClick={() => startEdit(c)} className="p-1.5 text-[var(--text-muted)] hover:text-[var(--accent)]" title="Edit or rename">
+                    <button onClick={() => startEdit(c)} className="p-1.5 text-ink-subtle hover:text-link" title="Edit or rename">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button onClick={() => remove(c)} className="p-1.5 text-[var(--text-muted)] hover:text-[var(--destructive)]" title="Remove">
+                    <button onClick={() => remove(c)} className="p-1.5 text-ink-subtle hover:text-danger" title="Remove">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                   {t && !t.busy && (
-                    <p className={`mt-1.5 text-xs break-words ${t.ok ? 'text-emerald-500' : 'text-[var(--destructive)]'}`}>
+                    <p className={`mt-1.5 text-xs break-words ${t.ok ? 'text-success' : 'text-danger'}`}>
                       {t.ok ? 'Connected.' : t.error}
                     </p>
                   )}
@@ -155,14 +156,14 @@ export default function DataConnectionsPanel({ connector, onChanged }: { connect
             })}
           </ul>
           {editing !== 'new' && (
-            <button onClick={() => startEdit(null)} className="mt-2 inline-flex items-center gap-1 text-[13px] text-[var(--accent)] hover:underline">
+            <button onClick={() => startEdit(null)} className="mt-2 inline-flex items-center gap-1 text-xs text-link hover:underline">
               <Plus className="h-3.5 w-3.5" /> Add another {connector.name} connection
             </button>
           )}
         </div>
       )}
 
-      <h4 className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+      <h4 className="text-sm font-medium text-ink">
         {editing === 'new' ? `New ${connector.name} connection` : 'Edit connection'}
       </h4>
       <form
@@ -173,8 +174,8 @@ export default function DataConnectionsPanel({ connector, onChanged }: { connect
         }}
       >
         <div>
-          <label htmlFor="conn-name" className="block text-xs text-[var(--text-soft)] mb-1.5">
-            Name <span className="text-[var(--text-muted)]">(optional)</span>
+          <label htmlFor="conn-name" className="block text-sm font-medium text-ink mb-1.5">
+            Name <span className="font-normal text-ink-subtle">(optional)</span>
           </label>
           <input
             id="conn-name"
@@ -182,14 +183,14 @@ export default function DataConnectionsPanel({ connector, onChanged }: { connect
             onChange={(e) => setName(e.target.value)}
             placeholder={`e.g. Lab ${connector.name}`}
             autoComplete="off"
-            className="w-full bg-[var(--bg-warm)] border border-[var(--border)] text-[var(--text)] text-[13px] px-3 py-2.5 rounded focus:outline-none focus:border-[var(--accent)]"
+            className="field w-full"
           />
         </div>
         {connector.fields.map((f) => (
           <div key={f.name}>
-            <label htmlFor={`f-${f.name}`} className="block text-xs text-[var(--text-soft)] mb-1.5">
+            <label htmlFor={`f-${f.name}`} className="block text-sm font-medium text-ink mb-1.5">
               {f.label}{' '}
-              {f.required ? <span className="text-[var(--accent)]">*</span> : <span className="text-[var(--text-muted)]">(optional)</span>}
+              {f.required ? <span className="text-danger">*</span> : <span className="font-normal text-ink-subtle">(optional)</span>}
             </label>
             <input
               id={`f-${f.name}`}
@@ -198,14 +199,14 @@ export default function DataConnectionsPanel({ connector, onChanged }: { connect
               onChange={(e) => setValues((p) => ({ ...p, [f.name]: e.target.value }))}
               placeholder={f.bucket === 'credentials' && editing !== 'new' ? '•••• saved — leave blank to keep' : f.placeholder}
               autoComplete="off"
-              className="w-full bg-[var(--bg-warm)] border border-[var(--border)] text-[var(--text)] font-mono text-[13px] px-3 py-2.5 rounded focus:outline-none focus:border-[var(--accent)]"
+              className="field w-full font-mono"
             />
-            {f.hint && <p className="text-[11.5px] text-[var(--text-muted)] mt-1.5">{f.hint}</p>}
+            {f.hint && <p className="text-xs text-ink-subtle mt-1.5">{f.hint}</p>}
           </div>
         ))}
 
         {msg && (
-          <p className={`flex items-start gap-1.5 text-[13px] ${msg.ok ? 'text-emerald-500' : 'text-[var(--destructive)]'}`}>
+          <p className={`flex items-start gap-1.5 text-xs ${msg.ok ? 'text-success' : 'text-danger'}`}>
             {msg.ok ? <CheckCircle2 className="h-4 w-4 mt-px shrink-0" /> : <AlertTriangle className="h-4 w-4 mt-px shrink-0" />}
             {msg.text}
           </p>
@@ -215,7 +216,7 @@ export default function DataConnectionsPanel({ connector, onChanged }: { connect
           <button
             type="submit"
             disabled={busy}
-            className="flex-1 inline-flex items-center justify-center gap-2 bg-[var(--accent)] text-white font-medium text-sm px-4 py-2.5 rounded hover:brightness-105 transition disabled:opacity-60"
+            className={buttonVariants({ variant: 'primary', className: 'flex-1' })}
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {editing === 'new' ? 'Add connection' : 'Save changes'}
@@ -224,7 +225,7 @@ export default function DataConnectionsPanel({ connector, onChanged }: { connect
             <button
               type="button"
               onClick={() => startEdit(saved[0])}
-              className="px-4 py-2.5 text-sm border border-[var(--border)] rounded text-[var(--text-soft)] hover:border-[var(--accent)]"
+              className={buttonVariants({ variant: 'secondary' })}
             >
               Cancel
             </button>
