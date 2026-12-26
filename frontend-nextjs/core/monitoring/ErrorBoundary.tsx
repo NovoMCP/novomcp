@@ -1,5 +1,6 @@
 import React, { Component, ReactNode } from 'react';
 import { errorTracker } from './error-tracking';
+import { buttonVariants } from '@/ui/components/Button';
 
 interface Props {
   children: ReactNode;
@@ -33,13 +34,13 @@ export class ErrorBoundary extends Component<Props, State> {
       return this.props.fallback || (
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">Something went wrong</h1>
-            <p className="text-gray-600 mb-4">We've been notified and are looking into it.</p>
+            <h1 className="heading-3 mb-4">Something went wrong</h1>
+            <p className="text-sm text-ink-muted mb-4">We've been notified and are looking into it.</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-[var(--accent)] text-white rounded-md hover:bg-[var(--accent)]/90"
+              className={buttonVariants({ variant: 'primary' })}
             >
-              Reload Page
+              Reload page
             </button>
           </div>
         </div>

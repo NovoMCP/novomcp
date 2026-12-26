@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Sun, Moon, Server, KeyRound, FileText, BookOpen, Github, ArrowRight } from 'lucide-react';
 import { useTheme } from '@/core/providers/ThemeProvider';
 import HostedAccountSettings from '@/components/settings/HostedAccountSettings';
+import { buttonVariants } from '@/ui/components/Button';
 
 // Settings. In OSS single-user local mode (the default) this is a lean,
 // functional surface: appearance, where local config/audit live, and an about
@@ -42,10 +43,10 @@ export default function SettingsPage() {
   return (
     <div className="max-w-3xl">
       <div>
-        <h1 className="text-2xl text-[var(--text)]" style={{ fontFamily: 'var(--serif)', fontWeight: 500 }}>
+        <h1 className="heading-3 text-ink">
           Settings
         </h1>
-        <p className="text-sm text-[var(--text-muted)] mt-1">
+        <p className="text-sm text-ink-subtle mt-1">
           {REQUIRE_AUTH ? 'Your account, appearance, and preferences.' : 'Appearance and where this local install keeps things.'}
         </p>
       </div>
@@ -53,12 +54,12 @@ export default function SettingsPage() {
       <div className="mt-6 space-y-5">
         {/* Appearance — a real local preference */}
         <Panel icon={<Sun className="h-3.5 w-3.5" />} title="Appearance">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm text-[var(--text)]">Theme</p>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">Applies across the dashboard and viewers.</p>
+              <p className="text-sm text-ink">Theme</p>
+              <p className="text-xs text-ink-subtle mt-0.5">Applies across the dashboard and viewers.</p>
             </div>
-            <div className="flex rounded-md border border-[var(--border)] overflow-hidden">
+            <div className="flex shrink-0 rounded-sm border border-border-strong overflow-hidden">
               <ThemeOption label="Light" icon={<Sun className="h-3.5 w-3.5" />} active={theme === 'light'} onClick={() => theme !== 'light' && toggleTheme()} />
               <ThemeOption label="Dark" icon={<Moon className="h-3.5 w-3.5" />} active={theme === 'dark'} onClick={() => theme !== 'dark' && toggleTheme()} />
             </div>
@@ -70,16 +71,16 @@ export default function SettingsPage() {
         ) : (
           /* Local environment — what this install is wired to + where it stores things */
           <Panel icon={<Server className="h-3.5 w-3.5" />} title="Local environment">
-            <div className="divide-y divide-[var(--border)] -my-1">
+            <div className="divide-y divide-border -my-1">
               <InfoRow icon={<Server className="h-4 w-4" />} label="Engine URL" value={info.engineUrl || 'http://localhost:8018'} />
               <InfoRow icon={<KeyRound className="h-4 w-4" />} label="Credential store" value={info.credPath || '~/.novo/credentials.env'} />
               <InfoRow icon={<FileText className="h-4 w-4" />} label="Audit log" value={info.auditPath || '~/.novo/audit.jsonl'} />
             </div>
-            <div className="mt-4 pt-4 border-t border-[var(--border)]">
-              <Link href="/connections" className="inline-flex items-center gap-1.5 text-sm text-[var(--accent)] hover:underline">
+            <div className="mt-4 pt-4 border-t border-border">
+              <Link href="/connections" className="inline-flex items-center gap-1.5 text-sm text-link hover:underline">
                 Manage API keys and services in Connections <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-              <p className="text-xs text-[var(--text-muted)] mt-2">
+              <p className="text-xs text-ink-subtle mt-2">
                 These paths are overridable with <code className="font-mono">NOVO_CREDENTIALS_PATH</code> and{' '}
                 <code className="font-mono">NOVO_AUDIT_PATH</code>.
               </p>
@@ -91,18 +92,18 @@ export default function SettingsPage() {
         <Panel icon={<BookOpen className="h-3.5 w-3.5" />} title="About">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-sm text-[var(--text)]">
-                NovoMCP{info.version ? <span className="text-[var(--text-muted)]"> · v{info.version}</span> : null}
+              <p className="text-sm text-ink">
+                NovoMCP{info.version ? <span className="text-ink-subtle"> · v{info.version}</span> : null}
               </p>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">The computational chemistry engine, running locally.</p>
+              <p className="text-xs text-ink-subtle mt-0.5">The computational chemistry engine, running locally.</p>
             </div>
             <div className="flex gap-2">
               <a href="https://docs.novomcp.com/" target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border border-[var(--border)] rounded text-[var(--text-soft)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors">
+                className={buttonVariants({ variant: 'secondary' })}>
                 <BookOpen className="h-3.5 w-3.5" /> Docs
               </a>
               <a href="https://github.com/NovoMCP/novomcp" target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border border-[var(--border)] rounded text-[var(--text-soft)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors">
+                className={buttonVariants({ variant: 'secondary' })}>
                 <Github className="h-3.5 w-3.5" /> GitHub
               </a>
             </div>
@@ -119,10 +120,10 @@ function ThemeOption({ label, icon, active, onClick }: { label: string; icon: Re
       onClick={onClick}
       aria-pressed={active}
       className={`flex items-center gap-1.5 px-3 py-1.5 text-sm transition-colors ${
-        active ? 'bg-[var(--accent)]/12 text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+        active ? 'bg-surface text-ink font-medium' : 'text-ink-subtle hover:text-ink'
       }`}
     >
-      <span className={active ? 'text-[var(--accent)]' : ''}>{icon}</span>
+      {icon}
       {label}
     </button>
   );
@@ -131,19 +132,19 @@ function ThemeOption({ label, icon, active, onClick }: { label: string; icon: Re
 function InfoRow({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center gap-3 py-2.5">
-      <span className="text-[var(--text-muted)] shrink-0">{icon}</span>
-      <span className="text-sm text-[var(--text-soft)] w-32 shrink-0">{label}</span>
-      <span className="text-[13px] font-mono text-[var(--text)] truncate">{value}</span>
+      <span className="text-ink-subtle shrink-0">{icon}</span>
+      <span className="text-sm text-ink-muted w-32 shrink-0">{label}</span>
+      <span className="text-xs font-mono text-ink truncate">{value}</span>
     </div>
   );
 }
 
 function Panel({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
-      <div className="px-6 py-3.5 border-b border-[var(--border)]">
-        <h2 className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-2">
-          <span className="text-[var(--text-muted)]">{icon}</span>
+    <div className="bg-bg border border-border rounded-md overflow-hidden">
+      <div className="px-6 py-3.5 border-b border-border">
+        <h2 className="heading-4 text-ink flex items-center gap-2">
+          <span className="text-ink-subtle">{icon}</span>
           {title}
         </h2>
       </div>

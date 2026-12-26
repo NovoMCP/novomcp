@@ -1,135 +1,173 @@
 @import "tailwindcss";
 
+/*
+  Colors, type, radius and shadow follow the NovoMCP style guide.
+  Every color has a light and a dark value. `.dark` on <html> turns on the dark
+  theme; `.dark` on any other element makes that part a forest band in both
+  themes, which is how the sidebar and top bars stay green on light pages.
+*/
 :root {
-  /* Japandi Design System - Warm Neutrals (Light) */
-  --bg: #F8F6F3;
-  --bg-warm: #F3F0EB;
-  --text: #2D2A26;
-  --text-soft: #6B6560;
-  --text-muted: #9C9690;
-  --accent: #B8704B;
-  --accent-soft: #D4A88A;
-  --border: #E8E4DE;
-  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --serif: 'Cormorant Garamond', Georgia, serif;
-  --sans: 'Inter', -apple-system, sans-serif;
+  color-scheme: light;
 
-  /* Radix UI semantic mappings */
-  --background: #F8F6F3;
-  --foreground: #2D2A26;
-  --card: #FFFFFF;
-  --card-foreground: #2D2A26;
-  --primary: #B8704B;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F3F0EB;
-  --secondary-foreground: #2D2A26;
-  --muted: #F3F0EB;
-  --muted-foreground: #9C9690;
-  --accent-ui: #B8704B;
-  --accent-foreground: #FFFFFF;
-  --popover: #FFFFFF;
-  --popover-foreground: #2D2A26;
-  --border: #E8E4DE;
-  --input: #E8E4DE;
-  --ring: #B8704B;
+  --forest-900: #0A241C;
+  --forest-700: #1E4A3A;
+  --gold-500: #D4AF37;
 
-  /* Status colors */
-  --success: #4A7C59;
-  --success-foreground: #FFFFFF;
-  --warning: #B8944B;
-  --warning-foreground: #FFFFFF;
-  --destructive: #C53030;
-  --destructive-foreground: #FFFFFF;
+  --bg: #FFFFFF;
+  --surface: #F3F7F5;
+  --ink: #113328;
+  --ink-muted: #42544C;
+  --ink-subtle: #5A6B63;
+  --border: #D3DED9;
+  --border-strong: #6F877C;
 
-  /* Layout */
-  --radius: 0;
-  --sidebar-width: 260px;
+  --action: #113328;
+  --action-hover: #1E4A3A;
+  --on-action: #FFFFFF;
+  --link: #1B5C45;
+  --focus: #3F007F;
+
+  --accent: #3F007F;
+  --accent-bg: #EEE7FB;
+  --success: #17623F;
+  --success-bg: #E0F2E8;
+  --warning: #7A4B00;
+  --warning-bg: #FCEFD0;
+  --danger: #A3261D;
+  --danger-bg: #FBE7E4;
+
+  --data-1: #1F7A55;
+  --mark: var(--ink);
+  --shadow-overlay: 0 12px 32px rgb(10 36 28 / 0.18);
+
+  --sidebar-width: 208px;
 }
 
-/* Japandi Design System - Dark */
 .dark {
-  --bg: #1C1A17;
-  --bg-warm: #242120;
-  --text: #E8E4DE;
-  --text-soft: #A39E98;
-  --text-muted: #706B65;
-  --accent: #C9845E;
-  --accent-soft: #9E6A4A;
-  --border: #3A3632;
+  color-scheme: dark;
 
-  --background: #1C1A17;
-  --foreground: #E8E4DE;
-  --card: #242120;
-  --card-foreground: #E8E4DE;
-  --primary: #C9845E;
-  --primary-foreground: #1C1A17;
-  --secondary: #2E2B28;
-  --secondary-foreground: #E8E4DE;
-  --muted: #2E2B28;
-  --muted-foreground: #706B65;
-  --accent-ui: #C9845E;
-  --accent-foreground: #1C1A17;
-  --popover: #242120;
-  --popover-foreground: #E8E4DE;
-  --border: #3A3632;
-  --input: #3A3632;
-  --ring: #C9845E;
+  --bg: #0A241C;
+  --surface: #113328;
+  --ink: #F1F5F3;
+  --ink-muted: #BFCDC6;
+  --ink-subtle: #9DB3A9;
+  --border: #2F5445;
+  --border-strong: #6E9485;
 
-  --success: #5E9E6E;
-  --success-foreground: #1C1A17;
-  --warning: #C9A85E;
-  --warning-foreground: #1C1A17;
-  --destructive: #D65454;
-  --destructive-foreground: #FFFFFF;
+  --action: #D4AF37;
+  --action-hover: #E2C254;
+  --on-action: #0A241C;
+  --link: #E5C65F;
+  --focus: #BFA2FF;
+
+  --accent: #D9C8FF;
+  --accent-bg: #35205E;
+  --success: #8FD9B4;
+  --success-bg: #174632;
+  --warning: #F0C469;
+  --warning-bg: #3D3112;
+  --danger: #FFB0A3;
+  --danger-bg: #4A1E1A;
+
+  --data-1: #2E9468;
+  --mark: var(--gold-500);
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+  --color-forest-900: var(--forest-900);
+  --color-forest-700: var(--forest-700);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
   --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border-strong: var(--border-strong);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-link: var(--link);
+  --color-focus: var(--focus);
+  --color-accent: var(--accent);
+  --color-accent-bg: var(--accent-bg);
   --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
   --color-warning: var(--warning);
-  --font-sans: var(--font-inter), -apple-system, sans-serif;
-  --font-serif: var(--font-cormorant), Georgia, serif;
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-data-1: var(--data-1);
+  --color-mark: var(--mark);
+  --shadow-overlay: var(--shadow-overlay);
+
+  --font-sans: var(--ff-text), system-ui, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, monospace;
+  --font-display: var(--ff-display), system-ui, sans-serif;
+
+  /* Caption and body-small. Nothing in the product is smaller than 13px. */
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-sm: 14px;
+  --text-sm--line-height: 22px;
+
+  /* sm: buttons, fields and code. md: cards, tables, dialogs and notices. */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+}
+
+/* Page titles and key figures. */
+@utility heading-3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Panel and section titles. */
+@utility heading-4 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Text inputs and selects. Add w-full, or font-mono for SMILES, URLs and IDs. */
+@utility field {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 22px;
+
+  &::placeholder {
+    color: var(--ink-subtle);
+    opacity: 1;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
 }
 
 body {
   background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-inter), -apple-system, sans-serif;
-  font-weight: 400;
+  color: var(--ink);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle grain texture */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  opacity: 0.03;
-  pointer-events: none;
-  z-index: 9999;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 256px 256px;
+*:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
-/* Scrollbar Styling */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -140,16 +178,16 @@ body::before {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: var(--border-strong);
   border-radius: 3px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-}
-
-/* Focus Outline Styling */
-*:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

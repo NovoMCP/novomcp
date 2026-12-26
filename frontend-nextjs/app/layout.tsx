@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/core/auth/provider";
@@ -8,25 +8,9 @@ import { ThemeProvider } from "@/core/providers/ThemeProvider";
 // Fonts ship with the app (app/fonts, SIL Open Font License) rather than via
 // next/font/google, so building and running need no call to Google: builds
 // work offline and in CI, and a self-hosted install never reaches out for them.
-const cormorant = localFont({
-  src: [
-    { path: "./fonts/cormorant-garamond-latin-wght-normal.woff2", style: "normal" },
-    { path: "./fonts/cormorant-garamond-latin-wght-italic.woff2", style: "italic" },
-  ],
-  weight: "300 700",
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const inter = localFont({
-  src: [
-    { path: "./fonts/inter-latin-wght-normal.woff2", style: "normal" },
-    { path: "./fonts/inter-latin-wght-italic.woff2", style: "italic" },
-  ],
-  weight: "100 900",
-  variable: "--font-inter",
-  display: "swap",
-});
+const display = localFont({ src: "./fonts/SchibstedGrotesk-Variable.woff2", weight: "400 900", variable: "--ff-display" });
+const text = localFont({ src: "./fonts/Inter-Variable.woff2", weight: "100 900", variable: "--ff-text" });
+const mono = localFont({ src: "./fonts/JetBrainsMono-Variable.woff2", weight: "100 800", variable: "--ff-mono" });
 
 // Deployment-configurable public URL for SEO/OpenGraph metadata.
 // Local OSS builds default to localhost; hosted deployments set
@@ -43,7 +27,12 @@ export const metadata: Metadata = {
   // emits <meta name="robots" content="noindex,nofollow"> as a backstop).
   robots: { index: false, follow: false },
   icons: {
-    icon: "/favicon.png",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
@@ -62,13 +51,15 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = { themeColor: "#0A241C" };
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -76,7 +67,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.className} antialiased`}>
+      <body className="antialiased">
         <ThemeProvider>
           <AuthProvider>
             <QueryProvider>
