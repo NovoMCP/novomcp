@@ -1,0 +1,40 @@
+# PR gate for docs-site: types, build, every old address and heading link, and the
+# chat's test questions (without a model, so no key and no cost). Vercel deploys the
+# site; this workflow deploys nothing.
+name: docs-site-check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - docs/**
+      - docs-site/**
+      - CHANGELOG.md
+      - .github/workflows/docs-site-check.yml
+
+permissions:
+  contents: read
+
+jobs:
+  docs-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: docs-site
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run build
+      - name: Check links and old addresses
+        run: npm run check-links
+      - name: Check the chat's test questions
+        run: npm run test-chat -- --check
