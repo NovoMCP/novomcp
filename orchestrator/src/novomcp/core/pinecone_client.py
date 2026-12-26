@@ -116,6 +116,9 @@ class PineconeClient:
         Namespaces:
         - 'uploads': Scientific literature and papers (14,398 records)
         - 'patents': USPTO pharmaceutical patents (1,187 records)
+
+        Raises if the embedding or index query fails, so callers can tell a
+        failed search from one with no matches.
         """
         try:
             # Use pre-computed embedding if provided, otherwise generate
@@ -160,7 +163,7 @@ class PineconeClient:
 
         except Exception as e:
             logger.error(f"Literature search failed: {e}")
-            return []
+            raise
 
     async def search_similar_campaigns(
         self,

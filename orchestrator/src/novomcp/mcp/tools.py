@@ -8949,13 +8949,19 @@ class MCPToolExecutor:
         ]
         results_per_ns = await asyncio.gather(*search_tasks, return_exceptions=True)
         raw_papers = []
+        errors = []
         for ns, result in zip(namespaces, results_per_ns):
             if isinstance(result, Exception):
+                errors.append(result)
                 logger.warning(f"Literature search in namespace '{ns}' failed: {result}")
                 continue
             for paper in result:
                 paper["namespace"] = ns
                 raw_papers.append(paper)
+        if errors and not raw_papers:
+            # Nothing found and at least one namespace failed: not a real "no
+            # matches", so let the caller fall back to PubMed.
+            raise errors[0]
         raw_papers.sort(key=lambda p: p.get("score", 0), reverse=True)
         seen_papers = {}
         for paper in raw_papers:
@@ -9127,7 +9133,7 @@ class MCPToolExecutor:
             return ToolResult(success=False, error=f"Patent search not configured: {str(e)}")
         except Exception as e:
             logger.exception(f"Error in search_patents: {e}")
-            return ToolResult(success=False, error=f"Patent search failed: {str(e)}")
+            return ToolResult(success=False, error=f"Patent search failed: {str(e)[:300]}")
 
     # =========================================================================
     # Research Database Tools (External APIs)

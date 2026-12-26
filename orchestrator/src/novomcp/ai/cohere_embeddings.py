@@ -53,7 +53,11 @@ class CohereEmbeddingGenerator:
             self.session = None
 
     async def _embed(
-        self, texts: List[str], input_type: str, retry_count: int = 3
+        self,
+        texts: List[str],
+        input_type: str,
+        retry_count: int = 3,
+        allow_fallback: bool = True,
     ) -> List[List[float]]:
         """Embed a batch of texts with explicit input_type semantics."""
         if not texts:
@@ -92,6 +96,9 @@ class CohereEmbeddingGenerator:
                 if attempt < retry_count - 1:
                     await asyncio.sleep(1)
 
+        if not allow_fallback:
+            raise RuntimeError("Cohere embedding request failed")
+
         # Fallback — match the Azure wrapper's deterministic-from-hash behaviour
         # so callers never see None and indexing can still proceed.
         logger.warning("Cohere embed failed; using deterministic fallback for %d texts", len(texts))
@@ -105,10 +112,14 @@ class CohereEmbeddingGenerator:
         return out[0]
 
     async def generate_query_embedding(self, query: str) -> List[float]:
-        """Query embedding (uses input_type=search_query for retrieval quality)."""
+        """Query embedding (uses input_type=search_query for retrieval quality).
+
+        Raises RuntimeError if the API fails: a placeholder vector would match
+        unrelated documents and look like a real result.
+        """
         if not query:
             return self._zero()
-        out = await self._embed([query], input_type="search_query")
+        out = await self._embed([query], input_type="search_query", allow_fallback=False)
         return out[0]
 
     async def generate_batch_embeddings(
