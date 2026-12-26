@@ -25,21 +25,22 @@ Restart `npm run dev` after editing `../docs`. The chat is off by default, see [
 The chat is off, and its button hidden, until both of these are set. Set them as environment variables, or in `.env.local` on your own machine (copy `.env.example`), then rebuild.
 
 1. `DOCS_CHAT=on`
-2. A provider. The first match is used:
+2. A provider and its key, from this table:
 
-| Variable | Provider |
+| Provider | Settings |
 |---|---|
-| `DOCS_CHAT_BASE_URL`, and `DOCS_CHAT_API_KEY` if it needs one | Any server that speaks the Anthropic Messages API, such as Ollama at `http://localhost:11434`. For servers that only speak the OpenAI API, put a proxy that translates in front |
-| `ANTHROPIC_API_KEY` | Claude, straight from Anthropic |
-| `AI_GATEWAY_API_KEY` | Any model on Vercel AI Gateway, such as `cohere/command-a` |
+| Cohere | `DOCS_CHAT_PROVIDER=cohere` and `DOCS_CHAT_API_KEY`. The default model is `command-a-03-2025` |
+| Anthropic (Claude) | `DOCS_CHAT_PROVIDER=anthropic` and `DOCS_CHAT_API_KEY`. The default model is `claude-sonnet-5-6` |
+| OpenAI | `DOCS_CHAT_PROVIDER=openai`, `DOCS_CHAT_API_KEY` and `DOCS_CHAT_MODEL` |
+| Any other server that speaks the OpenAI chat format, such as Ollama at `http://localhost:11434/v1` | `DOCS_CHAT_BASE_URL` and `DOCS_CHAT_MODEL`, and `DOCS_CHAT_API_KEY` if it needs one |
 
-`DOCS_CHAT_MODEL` picks the model. The default is `anthropic/claude-sonnet-5.6`. The docs take about 45,000 tokens and go out whole with each question, so a model you host needs a context window larger than that. If you run your own copy of the docs, use your own key.
+`DOCS_CHAT_MODEL` picks another model, by the provider's own name for it. The docs take about 45,000 tokens and go out whole with each question, so the model needs a context window larger than that. If you run your own copy of the docs, use your own key.
 
 The rules the model follows are in `lib/chat.ts`. Answers can only link to these docs, novomcp.com and the NovoMCP repositories. The site keeps no record of questions or answers, but the provider handles them under its own terms.
 
 ### Test a model
 
-`npm run test-chat -- <model>` needs only a key, not `DOCS_CHAT=on`. To run it without a key on your machine, add `ANTHROPIC_API_KEY` or `AI_GATEWAY_API_KEY` as a repository secret on GitHub and start the **docs-chat-test** workflow. Its log is public and shows the questions and any answers that failed.
+`npm run test-chat -- <model>` needs the provider settings but not `DOCS_CHAT=on`. To run it without a key on your machine, add `DOCS_CHAT_API_KEY` as a repository secret on GitHub and start the **docs-chat-test** workflow. Its log is public and shows the questions and any answers that failed.
 
 ## Set it up on Vercel
 

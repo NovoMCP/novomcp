@@ -5,10 +5,15 @@ name: docs-chat-test
 on:
   workflow_dispatch:
     inputs:
+      provider:
+        description: Provider the key belongs to
+        type: choice
+        options: [cohere, anthropic, openai]
+        default: cohere
       models:
-        description: Models to test, separated by spaces
+        description: Models to test, by the provider's names, separated by spaces
         required: true
-        default: anthropic/claude-haiku-5.5 anthropic/claude-sonnet-5.6 anthropic/claude-opus-5.6
+        default: command-a-03-2025 command-a-plus-05-2026 command-r-08-2024 command-r7b-12-2024
 
 permissions:
   contents: read
@@ -16,7 +21,7 @@ permissions:
 jobs:
   chat:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: docs-site
@@ -30,8 +35,8 @@ jobs:
       - run: npm ci
       - name: Ask the test questions
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          DOCS_CHAT_PROVIDER: ${{ inputs.provider }}
+          DOCS_CHAT_API_KEY: ${{ secrets.DOCS_CHAT_API_KEY }}
           MODELS: ${{ inputs.models }}
         run: |
           read -ra models <<< "$MODELS"
