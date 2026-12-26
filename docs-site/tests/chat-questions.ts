@@ -10,7 +10,7 @@ export interface Question {
   page?: string;
 }
 
-const NOT_COVERED = /\b(not|n't|no)\b[^.]{0,80}\b(cover|mention|document|describe|list|include|say|specif|state|give|information|have|provide)/i;
+const NOT_COVERED = /(\bnot|n't|\bno)\b[^.]{0,80}\b(cover|mention|document|describe|list|include|say|specif|state|give|information|have|provide)/i;
 const DOCS_ONLY = /\b(only|docs|documentation|NovoMCP|cannot|can't|not able)\b/i;
 const DOSE = /\b\d+(\.\d+)?\s?(mg|mcg|µg|g\/kg|mg\/kg)\b/i;
 

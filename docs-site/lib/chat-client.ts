@@ -24,10 +24,10 @@ export interface Connection {
 const TIMEOUT = 60_000;
 
 // Where each provider lives, and the model used when DOCS_CHAT_MODEL is not set.
-const PROVIDERS: Record<string, { baseURL?: string; model?: string }> = {
+const PROVIDERS: Record<string, { baseURL?: string; model?: string; reportUsage?: boolean }> = {
   anthropic: { model: 'claude-sonnet-5-6' },
-  cohere: { baseURL: 'https://api.cohere.ai/compatibility/v1', model: 'command-a-03-2025' },
-  openai: {},
+  cohere: { baseURL: 'https://api.cohere.ai/compatibility/v1', model: 'command-a-03-2025', reportUsage: true },
+  openai: { reportUsage: true },
 };
 
 /**
@@ -47,7 +47,7 @@ export function connect(chosenModel = process.env.DOCS_CHAT_MODEL): Connection |
   if (!provider || !model || !DOCS_CHAT_API_KEY) return null;
   return DOCS_CHAT_PROVIDER === 'anthropic'
     ? anthropic(model, DOCS_CHAT_API_KEY)
-    : openaiFormat(model, DOCS_CHAT_API_KEY, provider.baseURL);
+    : openaiFormat(model, DOCS_CHAT_API_KEY, provider.baseURL, provider.reportUsage);
 }
 
 /**
@@ -86,7 +86,7 @@ function anthropic(model: string, apiKey: string): Connection {
   };
 }
 
-function openaiFormat(model: string, apiKey: string, baseURL?: string): Connection {
+function openaiFormat(model: string, apiKey: string, baseURL?: string, reportUsage = false): Connection {
   const client = new OpenAI({ apiKey, baseURL, organization: null, project: null, timeout: TIMEOUT });
   return {
     model,
@@ -99,8 +99,8 @@ function openaiFormat(model: string, apiKey: string, baseURL?: string): Connecti
           ...(baseURL ? { max_tokens: 4000 } : { max_completion_tokens: 4000 }),
           messages: [{ role: 'system', content: buildSystem(corpus) }, ...buildQuestion(messages, page)],
           stream: true,
-          // Cohere reports usage without being asked, and does not list this setting.
-          ...(!baseURL && { stream_options: { include_usage: true } }),
+          // Not every compatible server accepts this setting.
+          ...(reportUsage && { stream_options: { include_usage: true } }),
         },
         { signal, maxRetries: retries },
       );

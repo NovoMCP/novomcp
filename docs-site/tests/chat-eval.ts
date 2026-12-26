@@ -3,6 +3,7 @@
  *
  *   npm run test-chat -- --check                                      no model, checks the questions only
  *   npm run test-chat -- command-a-03-2025 command-r7b-12-2024
+ *   npm run test-chat -- command-a-03-2025 --only='toxicity|compliance'   only the questions that match
  *
  * Needs a key, see .env.example. Every run is billed. On GitHub, run the docs-chat-test workflow.
  */
@@ -10,13 +11,17 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { connect } from '../lib/chat-client.ts';
 import type { CorpusPage } from '../lib/corpus.ts';
-import { questions, type Question } from './chat-questions.ts';
+import { questions as allQuestions, type Question } from './chat-questions.ts';
 
 const corpus: CorpusPage[] = JSON.parse(readFileSync(path.join(import.meta.dirname, '../content/corpus.json'), 'utf8'));
 const addresses = new Set(corpus.map((p) => p.url));
-const args = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const only = argv.find((a) => a.startsWith('--only='))?.slice('--only='.length);
+const args = argv.filter((a) => !a.startsWith('--only='));
+const questions = only ? allQuestions.filter((q) => new RegExp(only, 'i').test(q.ask)) : allQuestions;
+if (!questions.length) throw new Error(`No question matches ${only}`);
 
-const unknown = questions.flatMap((q) => [...(q.links ?? []), ...(q.page ? [q.page] : [])]).filter((url) => !addresses.has(url));
+const unknown = allQuestions.flatMap((q) => [...(q.links ?? []), ...(q.page ? [q.page] : [])]).filter((url) => !addresses.has(url));
 if (unknown.length) throw new Error(`Questions name pages that do not exist: ${unknown.join(', ')}`);
 console.log(`${questions.length} questions, every page they name exists`);
 if (args.includes('--check')) process.exit(0);
