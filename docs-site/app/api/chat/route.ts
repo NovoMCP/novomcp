@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { buildRequest, parseMessages } from '@/lib/chat';
-import { connect } from '@/lib/chat-client';
+import { chatEnabled, connect } from '@/lib/chat-client';
 import { corpus } from '@/lib/corpus';
 import { isRateLimited } from '@/lib/rate-limit';
 
@@ -13,8 +13,10 @@ const refuse = (problem: Problem, status: number) => Response.json({ problem }, 
 
 function problemOf(error: unknown): [Problem, number] {
   if (error instanceof Anthropic.RateLimitError) return ['busy', 503];
-  // AI Gateway answers 402 when the project's budget or the credits have run out.
-  if (error instanceof Anthropic.APIError && error.status === 402) return ['paused', 503];
+  // The money has run out: AI Gateway answers 402, Anthropic 400 with one of these messages.
+  if (error instanceof Anthropic.APIError && (error.status === 402 || /credit balance|usage limits/i.test(error.message))) {
+    return ['paused', 503];
+  }
   return ['unavailable', 503];
 }
 
@@ -25,6 +27,8 @@ function report(error: unknown) {
 }
 
 export async function POST(request: Request) {
+  if (!chatEnabled()) return refuse('unavailable', 404);
+
   // Browsers always send this header. It keeps other sites from using the chat through their visitors.
   if (request.headers.get('sec-fetch-site') !== 'same-origin') return refuse('invalid', 403);
 
@@ -33,7 +37,7 @@ export async function POST(request: Request) {
   if (!messages) return refuse('invalid', 400);
   if (await isRateLimited(request)) return refuse('limit', 429);
 
-  const connection = await connect();
+  const connection = connect();
   if (!connection) return refuse('unavailable', 503);
 
   const page = corpus.find((p) => p.url === body.page);

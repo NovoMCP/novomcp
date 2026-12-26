@@ -17,7 +17,7 @@ function AskButton({ open, onClick, className = '' }: { open: boolean; onClick: 
   );
 }
 
-export function DocsShell({ tree, children }: { tree: Root; children: ReactNode }) {
+export function DocsShell({ tree, chat, children }: { tree: Root; chat: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen((value) => !value), []);
   const close = useCallback(() => setOpen(false), []);
@@ -37,13 +37,13 @@ export function DocsShell({ tree, children }: { tree: Root; children: ReactNode 
       }}
       links={[
         { text: 'novomcp.com', url: 'https://novomcp.com', external: true },
-        { type: 'custom', on: 'nav', children: <AskButton open={open} onClick={toggle} /> },
+        ...(chat ? [{ type: 'custom' as const, on: 'nav' as const, children: <AskButton open={open} onClick={toggle} /> }] : []),
       ]}
       sidebar={{ collapsible: false }}
-      aiChat={{ open, onOpenChange: setOpen, panel: <ChatPanel open={open} onClose={close} /> }}
+      aiChat={chat ? { open, onOpenChange: setOpen, panel: <ChatPanel open={open} onClose={close} /> } : undefined}
     >
       {children}
-      {!open && <AskButton open={open} onClick={toggle} className="ask-button-floating" />}
+      {chat && !open && <AskButton open={open} onClick={toggle} className="ask-button-floating" />}
     </DocsLayout>
   );
 }

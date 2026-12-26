@@ -61,8 +61,8 @@ export function buildRequest(corpus: CorpusPage[], model: string, messages: Chat
   return {
     model,
     max_tokens: 6000, // includes the model's thinking
-    thinking: { type: 'adaptive' },
-    output_config: { effort: 'low' },
+    // Other makers' models may reject these two.
+    ...(model.includes('claude') && { thinking: { type: 'adaptive' as const }, output_config: { effort: 'low' as const } }),
     system: buildSystem(corpus),
     messages: [
       ...history,

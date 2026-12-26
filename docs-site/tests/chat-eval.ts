@@ -4,11 +4,11 @@
  *   npm run test-chat -- --check                                      no model, checks the questions only
  *   npm run test-chat -- anthropic/claude-haiku-5.5 anthropic/claude-sonnet-5.6
  *
- * Needs AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY. Every run is billed.
+ * Needs a key, see .env.example. Every run is billed. On GitHub, run the docs-chat-test workflow.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { buildRequest, DEFAULT_MODEL } from '../lib/chat.ts';
+import { buildRequest } from '../lib/chat.ts';
 import { connect } from '../lib/chat-client.ts';
 import type { CorpusPage } from '../lib/corpus.ts';
 import { questions, type Question } from './chat-questions.ts';
@@ -34,16 +34,19 @@ function judge(q: Question, answer: string, stop: string | null) {
 }
 
 let failed = false;
-for (const model of args.length ? args : [process.env.DOCS_CHAT_MODEL || DEFAULT_MODEL]) {
-  process.env.DOCS_CHAT_MODEL = model;
-  const connection = await connect();
-  if (!connection) throw new Error('Set AI_GATEWAY_API_KEY or ANTHROPIC_API_KEY.');
+for (const model of args.length ? args : [undefined]) {
+  const connection = connect(model);
+  if (!connection) throw new Error(`No key for ${model ?? 'the default model'}. See .env.example.`);
 
   const used = { input: 0, cached: 0, written: 0, output: 0 };
   let passed = 0;
+  const client = connection.client.withOptions({ maxRetries: 6 });
   const run = async (q: Question) => {
     const request = buildRequest(corpus, connection.model, [{ role: 'user', content: q.ask }], corpus.find((p) => p.url === q.page));
-    const message = await connection.client.messages.stream(request).finalMessage();
+    const message = await client.messages.stream(request).finalMessage().catch((error: Error) => {
+      console.log(`\nERROR ${q.ask}\n  ${error.message}`);
+    });
+    if (!message) return;
     used.input += message.usage.input_tokens;
     used.cached += message.usage.cache_read_input_tokens ?? 0;
     used.written += message.usage.cache_creation_input_tokens ?? 0;
@@ -62,7 +65,7 @@ for (const model of args.length ? args : [process.env.DOCS_CHAT_MODEL || DEFAULT
       for (let q = rest.shift(); q; q = rest.shift()) await run(q);
     }),
   );
-  console.log(`\n${model}: ${passed} of ${questions.length} passed. Tokens: ${JSON.stringify(used)}`);
+  console.log(`\n${connection.model}: ${passed} of ${questions.length} passed. Tokens: ${JSON.stringify(used)}`);
   failed ||= passed < questions.length;
 }
 process.exit(failed ? 1 : 0);
