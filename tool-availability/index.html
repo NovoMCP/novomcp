@@ -1900,10 +1900,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#literature-search" class="md-nav__link">
+  <a href="#patent-search" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Literature search
+        Patent search
       
     </span>
   </a>
@@ -2192,10 +2192,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#literature-search" class="md-nav__link">
+  <a href="#patent-search" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Literature search
+        Patent search
       
     </span>
   </a>
@@ -2374,9 +2374,9 @@
 <h3 id="omics-tools">Omics tools<a class="headerlink" href="#omics-tools" title="Permanent link">&para;</a></h3>
 <p>Requires: <code>NOVOMCP_DB_HOST</code> pointing at a Postgres with the omics schema loaded.</p>
 <p>Unlocks: <code>target_discovery</code>, <code>stratify_patients</code>, <code>validate_target</code>.</p>
-<h3 id="literature-search">Literature search<a class="headerlink" href="#literature-search" title="Permanent link">&para;</a></h3>
-<p>Requires: <code>PINECONE_API_KEY</code> + a curated Pinecone index.</p>
-<p>Unlocks: <code>search_literature</code>, <code>search_patents</code>.</p>
+<h3 id="patent-search">Patent search<a class="headerlink" href="#patent-search" title="Permanent link">&para;</a></h3>
+<p>Requires: <code>PINECONE_API_KEY</code>, a Pinecone index of patents, and an embedding provider. See <a href="../optional-data-services/">optional data services</a>.</p>
+<p>Unlocks: <code>search_patents</code>. <code>search_literature</code> already works without a key, through PubMed; the same setup adds your curated index to it.</p>
 <h3 id="compute-services">Compute services<a class="headerlink" href="#compute-services" title="Permanent link">&para;</a></h3>
 <p>Each service is a Docker image (<code>ghcr.io/novomcp/&lt;service&gt;:latest</code>). Point the engine at wherever it's running:</p>
 <table>

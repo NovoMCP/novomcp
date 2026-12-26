@@ -1884,10 +1884,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#literature-patent-search-pinecone-v12x-adds-public-pubmed-fallback" class="md-nav__link">
+  <a href="#literature-patent-search-pinecone" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Literature + patent search — Pinecone (v1.2.x adds public PubMed fallback)
+        Literature + patent search — Pinecone
       
     </span>
   </a>
@@ -2170,10 +2170,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#literature-patent-search-pinecone-v12x-adds-public-pubmed-fallback" class="md-nav__link">
+  <a href="#literature-patent-search-pinecone" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Literature + patent search — Pinecone (v1.2.x adds public PubMed fallback)
+        Literature + patent search — Pinecone
       
     </span>
   </a>
@@ -2353,14 +2353,19 @@
 <p>To wire (any backend):
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NOVOMCP_MOLECULE_INDEX_URL</span><span class="o">=</span>http://localhost:8080
 </span></code></pre></div></p>
-<h3 id="literature-patent-search-pinecone-v12x-adds-public-pubmed-fallback">Literature + patent search — Pinecone (v1.2.x adds public PubMed fallback)<a class="headerlink" href="#literature-patent-search-pinecone-v12x-adds-public-pubmed-fallback" title="Permanent link">&para;</a></h3>
-<p>Tools that need it: <code>search_literature</code>, <code>search_patents</code>.</p>
-<p>These query a Pinecone vector index of curated papers and USPTO patents. Without a Pinecone key, both tools are hidden from <code>tools/list</code>. <code>search_biorxiv</code> and <code>search_clinical_trials</code> use public APIs and don't need Pinecone — they work out of the box.</p>
-<p>To wire:
+<h3 id="literature-patent-search-pinecone">Literature + patent search — Pinecone<a class="headerlink" href="#literature-patent-search-pinecone" title="Permanent link">&para;</a></h3>
+<p>Tool that needs it: <code>search_patents</code>. It is hidden from <code>tools/list</code> until <code>PINECONE_API_KEY</code> is set.</p>
+<p><code>search_literature</code> works without it: it searches PubMed through NCBI's public API, with no key. With a Pinecone key set, it searches your curated index first. <code>search_biorxiv</code> and <code>search_clinical_trials</code> also use public APIs and need no key.</p>
+<p>Bring your own Pinecone indexes. Papers go in the <code>uploads</code>, <code>pubmed</code>, and <code>preprints</code> namespaces of the literature index, and patents in its <code>patents</code> namespace. Queries are embedded with Cohere or Azure OpenAI, so build the index with the same embedding model.</p>
+<p>To wire, with Cohere embeddings:
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PINECONE_API_KEY</span><span class="o">=</span>your-key
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PINECONE_LITERATURE_INDEX</span><span class="o">=</span>novomcp-literature-v2
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PINECONE_PATENTS_INDEX</span><span class="o">=</span>novomcp-patents-v1
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PINECONE_LITERATURE_INDEX</span><span class="o">=</span>your-literature-index
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PINECONE_PATTERNS_INDEX</span><span class="o">=</span>your-patterns-index<span class="w">   </span><span class="c1"># opened together with the literature index</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">EMBEDDING_PROVIDER</span><span class="o">=</span>cohere
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">COHERE_API_KEY</span><span class="o">=</span>your-cohere-key
 </span></code></pre></div></p>
+<p>For Azure OpenAI (<code>text-embedding-3-large</code>), leave <code>EMBEDDING_PROVIDER</code> unset and set <code>AZURE_OPENAI_API_KEY</code> and <code>AZURE_OPENAI_ENDPOINT</code> instead.</p>
+<p>Optional: <code>NCBI_API_KEY</code> raises PubMed's rate limit from 3 to 10 requests per second.</p>
 <h3 id="data-warehouses-snowflake-databricks">Data warehouses — Snowflake, Databricks<a class="headerlink" href="#data-warehouses-snowflake-databricks" title="Permanent link">&para;</a></h3>
 <p>Tools that need it: <code>push_to_destination</code>, <code>pull_from_source</code>. Also <strong>Send to warehouse</strong> on the dashboard's Activity page.</p>
 <p>Add the connection on the dashboard's <strong>Connections</strong> page (Data connectors), then <strong>Test</strong> it. The engine reads it from <code>~/.novo/connectors.json</code> (the dashboard and engine share this folder in both compose files), so there's nothing to export.</p>
