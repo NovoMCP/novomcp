@@ -1,6 +1,5 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { buildRequest, parseMessages } from '@/lib/chat';
-import { chatEnabled, connect } from '@/lib/chat-client';
+import { parseMessages } from '@/lib/chat';
+import { chatEnabled, connect, type ChatEvent } from '@/lib/chat-client';
 import { corpus } from '@/lib/corpus';
 import { isRateLimited } from '@/lib/rate-limit';
 
@@ -11,19 +10,18 @@ type Problem = 'invalid' | 'busy' | 'limit' | 'paused' | 'unavailable';
 
 const refuse = (problem: Problem, status: number) => Response.json({ problem }, { status });
 
+const statusOf = (error: unknown) => (error as { status?: number }).status;
+
 function problemOf(error: unknown): [Problem, number] {
-  if (error instanceof Anthropic.RateLimitError) return ['busy', 503];
-  // The money has run out: AI Gateway answers 402, Anthropic 400 with one of these messages.
-  if (error instanceof Anthropic.APIError && (error.status === 402 || /credit balance|usage limits/i.test(error.message))) {
-    return ['paused', 503];
-  }
-  return ['unavailable', 503];
+  // Providers word it differently when the money or the monthly allowance has run out.
+  const spent = /credit balance|usage limits|insufficient_quota|exceeded your current quota|calls \/ month/i;
+  if (statusOf(error) === 402 || (error instanceof Error && spent.test(error.message))) return ['paused', 503];
+  return [statusOf(error) === 429 ? 'busy' : 'unavailable', 503];
 }
 
 /** Never logs what was asked, only what went wrong. */
 function report(error: unknown) {
-  if (error instanceof Anthropic.APIError) console.error('docs chat failed', error.status, error.type ?? error.name);
-  else console.error('docs chat failed', error instanceof Error ? error.name : 'unknown error');
+  console.error('docs chat failed', statusOf(error) ?? '', error instanceof Error ? error.name : 'unknown error');
 }
 
 export async function POST(request: Request) {
@@ -41,13 +39,12 @@ export async function POST(request: Request) {
   if (!connection) return refuse('unavailable', 503);
 
   const page = corpus.find((p) => p.url === body.page);
-  const stream = connection.client.messages.stream(buildRequest(corpus, connection.model, messages, page), {
-    signal: request.signal,
-  });
-  const events = stream[Symbol.asyncIterator]();
+  const stop = new AbortController();
+  const signal = AbortSignal.any([request.signal, stop.signal]);
+  const events = connection.ask({ corpus, messages, page, signal });
 
   // Wait for the first event, so a refused request gets a proper status code.
-  let first: IteratorResult<Anthropic.MessageStreamEvent>;
+  let first: IteratorResult<ChatEvent>;
   try {
     first = await events.next();
   } catch (error) {
@@ -61,12 +58,10 @@ export async function POST(request: Request) {
       const send = (line: object) => controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
       try {
         for (let next = first; !next.done; next = await events.next()) {
-          const event = next.value;
-          if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send({ text: event.delta.text });
-          if (event.type === 'message_delta' && event.delta.stop_reason) send({ end: event.delta.stop_reason });
+          if (!('usage' in next.value)) send(next.value);
         }
       } catch (error) {
-        if (!request.signal.aborted) {
+        if (!signal.aborted) {
           report(error);
           send({ problem: problemOf(error)[0] });
         }
@@ -78,7 +73,7 @@ export async function POST(request: Request) {
       }
     },
     cancel() {
-      stream.abort();
+      stop.abort();
     },
   });
 

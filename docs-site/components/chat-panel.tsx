@@ -127,7 +127,7 @@ export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => voi
               setMessages([...history, { role: 'assistant', content: answer }]);
             }
             if (event.problem) issue = event.problem;
-            if (event.end && event.end !== 'end_turn') issue = event.end;
+            if (event.end && event.end !== 'end') issue = event.end;
           }
         }
       }
