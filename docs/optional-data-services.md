@@ -129,18 +129,26 @@ To wire (any backend):
 export NOVOMCP_MOLECULE_INDEX_URL=http://localhost:8080
 ```
 
-### Literature + patent search — Pinecone (v1.2.x adds public PubMed fallback)
+### Literature + patent search — Pinecone
 
-Tools that need it: `search_literature`, `search_patents`.
+Tool that needs it: `search_patents`. It is hidden from `tools/list` until `PINECONE_API_KEY` is set.
 
-These query a Pinecone vector index of curated papers and USPTO patents. Without a Pinecone key, both tools are hidden from `tools/list`. `search_biorxiv` and `search_clinical_trials` use public APIs and don't need Pinecone — they work out of the box.
+`search_literature` works without it: it searches PubMed through NCBI's public API, with no key. With a Pinecone key set, it searches your curated index first. `search_biorxiv` and `search_clinical_trials` also use public APIs and need no key.
 
-To wire:
+Bring your own Pinecone indexes. Papers go in the `uploads`, `pubmed`, and `preprints` namespaces of the literature index, and patents in its `patents` namespace. Queries are embedded with Cohere or Azure OpenAI, so build the index with the same embedding model.
+
+To wire, with Cohere embeddings:
 ```bash
 export PINECONE_API_KEY=your-key
-export PINECONE_LITERATURE_INDEX=novomcp-literature-v2
-export PINECONE_PATENTS_INDEX=novomcp-patents-v1
+export PINECONE_LITERATURE_INDEX=your-literature-index
+export PINECONE_PATTERNS_INDEX=your-patterns-index   # opened together with the literature index
+export EMBEDDING_PROVIDER=cohere
+export COHERE_API_KEY=your-cohere-key
 ```
+
+For Azure OpenAI (`text-embedding-3-large`), leave `EMBEDDING_PROVIDER` unset and set `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` instead.
+
+Optional: `NCBI_API_KEY` raises PubMed's rate limit from 3 to 10 requests per second.
 
 ### Data warehouses — Snowflake, Databricks
 

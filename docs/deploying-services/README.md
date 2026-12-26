@@ -13,8 +13,8 @@ The engine works without any of them. Property calculation, similarity search, l
 | `predict_admet` | `addie-models` | CPU or GPU. 31 pretrained ADMET models. |
 | `search_similar` | `molecule-index` | Morgan fingerprint similarity against the enriched index. |
 | `search_chembl` | (none, external ChEMBL API) | Requires internet only. |
-| `search_literature` | (none, external Pinecone) | Requires `PINECONE_API_KEY`. Falls back to zero results without. |
-| `search_patents` | (none, external Pinecone) | Same as above. |
+| `search_literature` | (none, external PubMed API) | Requires internet only. `PINECONE_API_KEY` adds a curated index. |
+| `search_patents` | (none, external Pinecone) | Requires `PINECONE_API_KEY` and your own index. Hidden without it. |
 | `check_compliance` | `compliance` (generic hook) | Optional. Forwards to `NOVOMCP_COMPLIANCE_URL`; no bundled ruleset. |
 | `dock_molecules` | `autodock-gpu` | **NVIDIA GPU required.** AutoDock-GPU. |
 | `dock_with_strain` | `autodock-gpu` + `novomcp-qm` | Docking + GFN2-xTB strain check. |

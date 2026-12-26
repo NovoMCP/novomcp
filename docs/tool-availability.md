@@ -45,11 +45,11 @@ Requires: `NOVOMCP_DB_HOST` pointing at a Postgres with the omics schema loaded.
 
 Unlocks: `target_discovery`, `stratify_patients`, `validate_target`.
 
-### Literature search
+### Patent search
 
-Requires: `PINECONE_API_KEY` + a curated Pinecone index.
+Requires: `PINECONE_API_KEY`, a Pinecone index of patents, and an embedding provider. See [optional data services](optional-data-services.md).
 
-Unlocks: `search_literature`, `search_patents`.
+Unlocks: `search_patents`. `search_literature` already works without a key, through PubMed; the same setup adds your curated index to it.
 
 ### Compute services
 
