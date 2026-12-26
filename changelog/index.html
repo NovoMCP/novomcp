@@ -1924,6 +1924,10 @@
 <h1 id="changelog_1">Changelog<a class="headerlink" href="#changelog_1" title="Permanent link">&para;</a></h1>
 <p>All notable changes to NovoMCP are recorded here. The format is <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> and this project follows <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="unreleased"><a href="https://github.com/NovoMCP/novomcp/compare/v1.2.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The web dashboard has the new NovoMCP look: forest green and gold, the winged N logo, and Schibsted Grotesk, Inter and JetBrains Mono, all bundled with the app. Light and dark themes both follow it. Every status now has an icon or a word as well as a color.</li>
+</ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
 <li>With Pinecone configured, <code>search_literature</code> now falls back to PubMed when the index query or the query embedding fails. Before, a failed index query returned zero papers, and a failed embedding could return unrelated ones.</li>
@@ -1950,7 +1954,7 @@
 <li><code>target_discovery</code>, <code>validate_target</code> and <code>stratify_patients</code> can read a local SQLite data pack instead of a database server.</li>
 <li>Request traces to any OpenTelemetry (OTLP) backend, off by default.</li>
 </ul>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>The engine now listens on <code>127.0.0.1</code> by default instead of <code>0.0.0.0</code>.</strong> Local mode asks for no credentials, so a plain <code>novomcp</code> start is now reachable only from the same machine. If other machines connect to an engine you run outside Docker, set <code>NOVOMCP_HOST=0.0.0.0</code> before upgrading and put it behind a firewall. The published Docker image sets this itself, so <code>docker run -p 8018:8018</code> works as before. The dashboard's dev server (<code>npm run dev</code>) also binds <code>127.0.0.1</code> now. (#142)</li>
 <li>The minimum MDAnalysis version is now 2.8.0, up from 2.7.0. PyPI labels 2.7.0 as GPLv3+ and 2.8.0 onward as LGPLv3+. A fresh install already picks a newer version; an environment pinned to 2.7.0 has to upgrade.</li>
@@ -1992,7 +1996,7 @@
 <li><code>pip install novomcp</code> — the engine is now a Python package with a one-word <code>novomcp</code> console command that boots the MCP + REST server. Everything is namespaced under <code>novomcp.</code> (src-layout) so it installs cleanly alongside other packages; <code>python main_https.py</code> still works from a source checkout. Packaging only — no behavior change.</li>
 </ul>
 <h2 id="140-2026-07-30">[1.4.0] - 2026-07-30<a class="headerlink" href="#140-2026-07-30" title="Permanent link">&para;</a></h2>
-<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The in-process cheminformatics and public-API search primitives (<code>calculate_properties</code>, <code>get_molecule_info</code>, <code>get_molecule_profile</code>, <code>batch_profile</code>, <code>screen_library</code>, <code>search_chembl</code>, <code>search_clinical_trials</code>, <code>search_biorxiv</code>) are now sourced from the open-source <a href="https://github.com/NovoMCP/novomcp-lite">novomcp-lite</a> package (<code>novomcp_tools</code>) rather than an inlined copy. The engine and the package now share one implementation — same fields, same numbers — with the engine layering its enrichment DB / ADMET / credits on top. No behavior change for callers.</li>
 </ul>
@@ -2016,7 +2020,7 @@
 <li>MCP-over-HTTP: handle <code>DELETE</code> on the endpoint for Streamable HTTP session termination. Clients that close a session on teardown previously got a <code>405</code>; the endpoint now drops the session and returns <code>204</code>, completing the HEAD/GET/POST/DELETE transport surface.</li>
 </ul>
 <h2 id="112-2026-07-24"><a href="https://github.com/NovoMCP/novomcp/compare/v1.1.1...v1.1.2">1.1.2</a> - 2026-07-24<a class="headerlink" href="#112-2026-07-24" title="Permanent link">&para;</a></h2>
-<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Install docs: recommend Python 3.11 or 3.12 explicitly and note that the pinned <code>numpy</code>/<code>rdkit</code> don't publish wheels for Python 3.13/3.14, so fresh machines on system Python hit a source-build wall. No functional change.</li>
 </ul>
@@ -2031,7 +2035,7 @@
 <li><code>initialize</code> now reports the real engine version in <code>serverInfo</code> (sourced from <code>version.py</code>) instead of a hardcoded value.</li>
 </ul>
 <h2 id="110-2026-07-23"><a href="https://github.com/NovoMCP/novomcp/compare/v1.0.0...v1.1.0">1.1.0</a> - 2026-07-23<a class="headerlink" href="#110-2026-07-23" title="Permanent link">&para;</a></h2>
-<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
+<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Engine, dashboard, and documentation updates.</li>
 </ul>
