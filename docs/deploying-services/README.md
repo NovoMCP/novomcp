@@ -37,7 +37,7 @@ Everything else requires a downstream service.
 | `parameterize_metal` | `novomcp-qm` | CPU + your own Gaussian (two-phase; Gaussian-only). |
 | `predict_frontier_orbitals` | `novomcp-qm` | CPU. |
 | `compute_energy` | `novomcp-nnp` | GPU or CPU. MLIP single-point energy. |
-| `optimize_geometry_nnp` | `novomcp-nnp` | GPU or CPU. AIMNet2 / MACE / ANI-2x. |
+| `optimize_geometry_nnp` | `novomcp-nnp` | GPU or CPU. MACE or ANI-2x. |
 | `predict_pka` | `novomcp-properties` | CPU. Trained pKa model (weights NonCommercial, opt-in). |
 | `predict_solubility` | `novomcp-properties` | CPU. |
 | `predict_bde` | `novomcp-properties` | CPU. |
@@ -99,7 +99,7 @@ AWS Marketplace and GCP Cloud Marketplace listings under development.
 - [`autodock-gpu.md`](./autodock-gpu.md), molecular docking (AutoDock-GPU)
 - [`gromacs-md.md`](./gromacs-md.md), molecular dynamics (GROMACS, HMR)
 - [`openfold3.md`](./openfold3.md), protein structure prediction (also Chai-1, Boltz-2 compatible)
-- [`novomcp-nnp.md`](./novomcp-nnp.md), neural network potentials (AIMNet2, MACE, ANI-2x)
+- [`novomcp-nnp.md`](./novomcp-nnp.md), neural network potentials (MACE, ANI-2x)
 - [`novomcp-neb.md`](./novomcp-neb.md), transition-state search (CI-NEB)
 
 Every service follows the same pattern: docker image at `ghcr.io/novomcp/<service>:latest`, env var `<SERVICE_NAME_UPPER>_URL` wires the engine to it, structured errors when unreachable.

@@ -47,9 +47,12 @@ curl -s http://localhost:8033/health
 | Var | Default | Purpose |
 |---|---|---|
 | `PORT` | `8032` | HTTP listen port (inside the container) |
-| `NEB_IMAGES` | `9` | Number of images along the path (odd) |
-| `NEB_MAX_STEPS` | `100` | Convergence iteration cap |
-| `MAX_CONCURRENT` | `2` | Simultaneous NEB jobs |
+| `NEB_API_KEY` | (unset) | Set it to require an `X-Api-Key` header; unset serves every caller |
+| `REDIS_URL` | (unset) | Job-status store, so `get_job_status` can read a running search |
+| `SCRATCH_DIR` | (unset) | Working directory for a running job |
+| `XTB_BIN` | (bundled) | Path to the xTB binary, if you replace the bundled one |
+
+Image count and the iteration cap are per-request arguments, not env vars.
 
 ## Notes
 

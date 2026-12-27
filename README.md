@@ -7,7 +7,7 @@ NovoMCP is an agent-callable engine that exposes molecular intelligence, cheminf
 One engine. Two domains. Four surfaces.
 
 - **Surfaces:** MCP connector, REST API, Workbench (desktop + web), Next.js dashboard.
-- **Wrappers over open compute:** RDKit, GROMACS, AutoDock-GPU, OpenFold, Chai, Boltz, xTB, ANI-2x, AIMNet2, MACE.
+- **Wrappers over open compute:** RDKit, GROMACS, AutoDock-GPU, OpenFold, Chai, Boltz, xTB, CREST, ANI-2x, MACE.
 - **Governance:** every tool call carries a `funnel_id` and lands in a pluggable audit sink. Local mode writes JSON-lines to `~/.novo/audit.jsonl`; hosted mode writes to a certified audit service.
 - **Dual-licensed:** the tree is **Apache-2.0** (what GitHub's badge reports), except the orchestration core in `orchestrator/src/novomcp/mcp/`, which is **BSL 1.1** and converts to Apache-2.0 on **2029-07-12**. Self-hosting, modification and production use are permitted today; see [Licensing](#licensing).
 

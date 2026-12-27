@@ -57,7 +57,7 @@ Open the dashboard at `http://<external-ip>:3000`.
 
 ### Adding a GPU service
 
-Recreate with a GPU attached (T4 is cheapest, works for docking + short MD + AIMNet2):
+Recreate with a GPU attached (T4 is cheapest, works for docking + short MD + the NNP service):
 
 ```bash
 gcloud compute instances create novomcp-gpu \

@@ -53,8 +53,9 @@ curl -s http://localhost:8030/health
 | `STORAGE_BACKEND` | `HF` | Weights backend: `HF` \| `LOCAL` \| `S3` |
 | `HF_MODEL_REPO` | `NovoMCP/novomcp-properties` | Hugging Face weights repo (permissive: solubility) |
 | `HF_PKA_MODEL_REPO` | – | NonCommercial pKa weights repo, opt-in (e.g. `NovoMCP/novomcp-pka`) |
-| `NOVOMCP_QM_URL` | – | novomcp-qm endpoint for per-atom charges (charge-based pKa routes) |
-| `BATCH_SIZE` | `64` | Molecules per batch |
+| `NOVOMCP_QM_URL` / `NOVOMCP_QM_API_KEY` | – | novomcp-qm endpoint (and its key) for per-atom charges, used by the charge-based pKa routes |
+| `PROPERTIES_API_KEY` | (unset) | Set it to require an `X-Api-Key` header; unset serves every caller |
+| `MODELS_DIR` | `/app/models` | Where downloaded weights are cached |
 
 ## Notes
 

@@ -1,6 +1,6 @@
 # novomcp-nnp
 
-Neural network potentials for fast geometry optimization and energy prediction. The published image serves two backends: **MACE** and **ANI-2x**. GPU-accelerated; CPU works but is 10–50× slower.
+Neural network potentials for fast geometry optimization and energy prediction. The published image serves two backends: **MACE** and **ANI-2x** — not AIMNet2, which some older pages still name. GPU-accelerated; CPU works but is 10–50× slower.
 
 Two axes, kept orthogonal:
 - **`method`** — *which potential* runs (`mace` / `ani-2x`).
@@ -50,7 +50,7 @@ curl -s http://localhost:8032/health
 
 ## Tools that light up
 
-- `optimize_geometry_nnp`, fast single-molecule NNP geometry optimization
+- `optimize_geometry_nnp`, fast single-molecule NNP geometry optimization (MACE or ANI-2x)
 - `compute_energy`, single-point energy and forces (MLIP; batched via `engine=alchemi`)
 - `batch_geometry_relaxation`, library relaxation in one batched pass (built for the geometry phase of `screen_oled_library` / `screen_electrolyte_library`)
 - Model selection is the `method` argument (`auto | ani2x | mace`); execution engine is the `engine` argument (`ase | alchemi`)
@@ -60,9 +60,12 @@ curl -s http://localhost:8032/health
 | Var | Default | Purpose |
 |---|---|---|
 | `PORT` | `8032` | HTTP listen port |
-| `DEFAULT_BACKEND` | `mace` | Model backend when caller doesn't specify `method`. Must be one the image serves (`mace` or `ani2x`). |
-| `USE_GPU` | `auto` | Force `cpu` or `gpu`; `auto` detects at boot |
-| `ALCHEMI_ENABLED` | `false` | Enable the `engine=alchemi` GPU-batched path (requires the `nvalchemi-toolkit` extra + a CUDA 12/13 GPU). When `false`, requests with `engine=alchemi` get a structured `503 alchemi backend not built` error. |
+| `NNP_API_KEY` | (unset) | Set it to require an `X-Api-Key` header; unset serves every caller |
+
+The backend and the execution engine are per-request arguments (`method`,
+`engine`), not env vars, and the GPU is detected at boot. With the ALCHEMI
+toolkit absent, `engine=alchemi` falls back to the ASE path rather than
+failing — check the response's engine field to see which one ran.
 
 ## ALCHEMI batched engine (optional)
 
@@ -70,6 +73,7 @@ The `engine=alchemi` path routes relaxation through the NVIDIA ALCHEMI Toolkit's
 
 - **Build:** the image must install the toolkit extra — `pip install 'nvalchemi-toolkit[cu13]' --extra-index-url https://download.pytorch.org/whl/cu130 --extra-index-url https://pypi.nvidia.com` (CUDA 12/13 only; no CPU wheels). Keep it an *optional* build arg so the base image stays CPU-installable.
 - **Endpoints:** `POST /api/optimize-geometry` accepts `engine` for single molecules; `POST /api/relax-batch` accepts `{smiles_list, method, engine, fmax}` and returns per-input relaxed XYZ + energy + convergence in input order, with per-item failures reported inline (a bad SMILES never fails the batch).
+- **Without the toolkit:** `engine=alchemi` silently relaxes through ASE instead, so a GPU-batched request still returns results on a CPU-only box.
 - **Status:** the toolkit is public beta (`API subject to change`) — pin the version and keep the adapter thin so upstream churn is contained to one module.
 
 ## Backend cheatsheet

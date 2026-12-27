@@ -34,7 +34,7 @@ each governed by its own license:
   * PDBFixer (MIT)                     — protein preparation
   * OpenMM (MIT)                       — MD toolkit
   * xTB / CREST (LGPL-3.0)             — quantum-mechanical methods
-  * AIMNet2 / MACE / ANI-2x            — neural network potentials
+  * MACE-MPA-0 (MIT) / ANI-2x          — neural network potentials
   * Chemprop (MIT)                     — message-passing property models
   * CatBoost (Apache-2.0)              — gradient boosting
   * FastAPI (MIT), httpx (BSD-3)       — HTTP surfaces

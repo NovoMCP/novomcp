@@ -40,6 +40,22 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   listens on 8032, which collides with `novomcp-nnp`.
 - Gnina was listed as a wrapped compute backend in the README and NOTICE files;
   the engine has no Gnina path (docking is AutoDock-GPU).
+- AIMNet2 was named as an NNP backend in the README, the NOTICE files, the
+  dashboard's connector list and two docs pages. The published `novomcp-nnp`
+  image serves MACE-MPA-0 and ANI-2x only, and asking for any other `method`
+  already returned "not available".
+- The per-service env-var tables listed variables the services don't read, and
+  missed names they do. `gromacs-md` reads `MAX_CONCURRENT_SIMS`,
+  `LOCAL_RESULTS_DIR` and `RESULTS_HOST_DIR` (not `MAX_CONCURRENT`,
+  `RESULTS_DIR`, `RESEND_API_KEY` or `HMR_HYDROGEN_MASS_DA`, so the
+  email-on-completion note went too); `autodock-gpu` reads
+  `MAX_CONCURRENT_DOCKING`, `NRUNS` and `MAX_POSES`; the NEB image count and
+  iteration cap, the NNP backend/engine choice and the properties batch size
+  are per-request arguments rather than env vars. Each service's inbound
+  API-key variable is now in its table.
+- `novomcp-nnp.md` said `engine=alchemi` returns `503` without the ALCHEMI
+  toolkit. It falls back to the ASE path instead, and there is no
+  `ALCHEMI_ENABLED` variable.
 - With Pinecone configured, `search_literature` now falls back to PubMed when the index query or the query embedding fails. Before, a failed index query returned zero papers, and a failed embedding could return unrelated ones.
 - `search_patents` now reports an error when the search fails, instead of zero patents or unrelated ones.
 

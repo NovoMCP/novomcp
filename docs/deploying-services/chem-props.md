@@ -62,5 +62,4 @@ curl -s -X POST http://localhost:8003/chem-props/calculate \
 | Var | Default | Purpose |
 |---|---|---|
 | `PORT` | `8003` | HTTP listen port |
-| `WORKERS` | `2` | Uvicorn workers |
-| `LOG_LEVEL` | `info` | Log verbosity |
+| `API_KEY` | (unset) | Set it to require an `X-Api-Key` header; unset serves every caller |

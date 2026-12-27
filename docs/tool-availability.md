@@ -12,9 +12,10 @@ NovoMCP ships a 69-tool catalog. Which ones are actually usable depends on what 
 
 Once you set the env var for a hidden tool's dependency, it appears in `tools/list` on the next `initialize` handshake. No restart required for MCP clients if they refresh their tool list.
 
-## Out-of-the-box tools (19)
+## Out-of-the-box tools
 
-Install the engine (`pip install -r requirements.txt && python main_https.py`), and you get:
+Install the engine (`pip install -r requirements.txt && python main_https.py`),
+and **19 of the 69 tools** work straight away:
 
 - **RDKit-backed cheminformatics on user-supplied SMILES** — `calculate_properties`, `get_molecule_info`, `get_molecule_profile` (basic path), `batch_profile`, `screen_library`
 - **Public-API integrations** (open APIs, no keys required) — `search_chembl`, `search_clinical_trials`, `search_biorxiv`, `search_literature` (PubMed; `PINECONE_API_KEY` adds a curated semantic index on top). Transient network failures possible; these hit external services.
@@ -62,7 +63,7 @@ Each service is a Docker image (`ghcr.io/novomcp/<service>:latest`). Point the e
 | `GROMACS_MD_URL` | `run_molecular_dynamics`, `generate_dynamics` |
 | `OPENFOLD3_URL` | `predict_structure`, `get_structure_result` (and `get_protein_structure`'s de-novo fallback, which is otherwise a lookup-only tool) |
 | `NOVOMCP_QM_URL` | 8 quantum-mechanical tools (xTB / CREST / MCPB.py) |
-| `NOVOMCP_NNP_URL` | `compute_energy`, `optimize_geometry_nnp` (AIMNet2 / MACE / ANI-2x) |
+| `NOVOMCP_NNP_URL` | `compute_energy`, `optimize_geometry_nnp`, `batch_geometry_relaxation` (MACE / ANI-2x) |
 | `NOVOMCP_PROPERTIES_URL` | `predict_pka`, `predict_solubility`, `predict_bde` |
 | `NOVOMCP_NEB_URL` | `find_transition_state` |
 | `ADDIE_MODELS_URL` | `predict_admet` (31 ADMET predictions) |
