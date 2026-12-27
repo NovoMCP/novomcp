@@ -53,9 +53,10 @@ curl -s http://localhost:8031/health
 | Var | Default | Purpose |
 |---|---|---|
 | `PORT` | `8031` | HTTP listen port |
-| `MAX_CONCURRENT` | `4` | Simultaneous QM jobs |
-| `CREST_NTHREADS` | `8` | Threads per CREST run |
+| `QM_API_KEY` | (unset) | Set it to require an `X-Api-Key` header; unset serves every caller |
+| `REDIS_URL` | (unset) | Job-status store, so `get_job_status` can read a running conformer search |
 | `SCRATCH_DIR` | `/tmp/qm` | Working directory (fast SSD preferred) |
+| `XTB_BIN` / `CREST_BIN` / `STDA_BIN` / `XTB4STDA_BIN` | (bundled) | Paths to the binaries, if you replace the bundled ones |
 
 ## Speed
 

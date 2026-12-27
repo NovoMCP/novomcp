@@ -2998,8 +2998,13 @@ TOOL_LOCAL_REQUIREMENTS: Dict[str, list] = {
     "run_molecular_dynamics": ["env:GROMACS_MD_URL"],
     "generate_dynamics":      ["env:GROMACS_MD_URL"],
     "predict_structure":      ["env:OPENFOLD3_URL"],
-    "get_protein_structure":  ["env:OPENFOLD3_URL"],
     "get_structure_result":   ["env:OPENFOLD3_URL"],
+    # get_protein_structure is NOT gated: its primary path is a plain RCSB PDB
+    # lookup (by PDB ID or known protein name), which needs nothing but
+    # internet. OPENFOLD3_URL only adds the de-novo prediction fallback for a
+    # sequence with no experimental structure, and that path reports its own
+    # "not configured" error. Gating the whole tool hid structure lookup from
+    # every install without a GPU service.
 
     # QM + NNP tools — CPU-capable but need the service running.
     # Roadmap: v1.6.x.
@@ -5317,7 +5322,7 @@ class MCPToolExecutor:
                 "platform": "NovoMCP",
                 "version": ENGINE_VERSION,
                 "tool_count": len(MCP_TOOLS),
-                "description": "Open computational chemistry engine for drug discovery and materials science. Ships with 18 always-available tools (RDKit properties, structural filters, ChEMBL/ClinicalTrials/bioRxiv/PubMed search, autonomous discovery mode, run audit trails). Additional tools unlock as you configure ADMET, docking, MD, QM, and structure-prediction services. Runs un-metered when self-hosted.",
+                "description": "Open computational chemistry engine for drug discovery and materials science. Ships with 19 always-available tools (RDKit properties, structural filters, ChEMBL/ClinicalTrials/bioRxiv/PubMed search, autonomous discovery mode, run audit trails). Additional tools unlock as you configure ADMET, docking, MD, QM, and structure-prediction services. Runs un-metered when self-hosted.",
                 "update_status": update_status,
                 "database_statistics": database_stats,
                 "admet_capabilities": admet_capabilities,
@@ -6988,10 +6993,18 @@ class MCPToolExecutor:
         # Setup-guide fallback: check the minimum stack required to actually
         # run the funnel. If any of the essential env vars are missing, return
         # a setup-guide payload instead of the full protocol.
+        # The omics stage is satisfied by EITHER a Postgres omics schema or the
+        # local SQLite data pack, so it is checked through the same requirement
+        # the omics tools are gated on — not on NOVOMCP_DB_HOST alone, which
+        # sent everyone who installed the pack to a setup guide they'd already
+        # followed.
+        _required = [
+            ("omics",
+             "NOVOMCP_DB_HOST (or the local omics data pack)",
+             "Omics evidence layer (target_discovery, validate_target, stratify_patients)",
+             "docs/optional-data-services.md#omics-database-target-discovery-patient-stratification"),
+        ]
         _required_env = [
-            ("NOVOMCP_DB_HOST",
-             "PostgreSQL with the omics schema (target_discovery, validate_target, stratify_patients)",
-             "docs/optional-data-services.md#omics"),
             ("ADDIE_MODELS_URL",
              "ADMET prediction service (predict_admet)",
              "docs/deploying-services/README.md"),
@@ -7002,7 +7015,14 @@ class MCPToolExecutor:
              "GROMACS MD service for molecular dynamics (run_molecular_dynamics)",
              "docs/deploying-services/README.md"),
         ]
-        _missing = [(name, why, doc) for name, why, doc in _required_env if not os.getenv(name, "").strip()]
+        _missing = [
+            (label, why, doc)
+            for req, label, why, doc in _required
+            if not _requirement_met(req)
+        ] + [
+            (name, why, doc) for name, why, doc in _required_env
+            if not os.getenv(name, "").strip()
+        ]
 
         if _missing:
             return ToolResult(

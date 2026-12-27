@@ -162,7 +162,7 @@ export const CONNECTORS: Connector[] = [
   {
     id: 'nnp', category: 'service', monogram: 'NN', name: 'NovoMCP-NNP', urlEnv: 'NOVOMCP_NNP_URL',
     role: 'Neural-net potentials',
-    what: 'Neural-network potentials (AIMNet2 / MACE / ANI-2x) for fast energies and geometry.',
+    what: 'Neural-network potentials (MACE / ANI-2x) for fast energies and geometry.',
     use: 'ML-speed energies and optimization without a full QM calc.',
     uses: 'Unlocks compute_energy and optimize_geometry_nnp.',
     guide: 'deploying-services/novomcp-nnp/',

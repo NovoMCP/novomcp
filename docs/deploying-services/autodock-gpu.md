@@ -74,8 +74,11 @@ curl -s -X POST http://localhost:8018/mcp/tools/dock_molecules \
 | Var | Default | Purpose |
 |---|---|---|
 | `PORT` | `8022` | HTTP listen port |
-| `MAX_CONCURRENT` | `1` | Docking jobs per GPU (raise if you have headroom) |
-| `TIMEOUT_SECONDS` | `600` | Per-job hard timeout |
+| `API_KEY` | (unset) | Set it to require an `X-Api-Key` header; unset serves every caller |
+| `MAX_CONCURRENT_DOCKING` | `2` | Docking jobs per GPU (GPU-memory bound; raise if you have headroom) |
+| `NRUNS` | `100` | AutoDock-GPU LGA runs — the `exhaustiveness` equivalent |
+| `MAX_POSES` | `20` | Cap on poses returned per job |
+| `ADDIE_SERVICE_URL` / `ADDIE_API_KEY` | (unset) | [addie-models](./addie-models.md) endpoint for ADMET re-ranking of poses (`use_addie_reranking`) |
 
 ## Cost + performance
 

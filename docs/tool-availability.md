@@ -12,13 +12,17 @@ NovoMCP ships a 69-tool catalog. Which ones are actually usable depends on what 
 
 Once you set the env var for a hidden tool's dependency, it appears in `tools/list` on the next `initialize` handshake. No restart required for MCP clients if they refresh their tool list.
 
-## Out-of-the-box tools (18)
+<span id="out-of-the-box-tools-18" />
 
-Install the engine (`pip install -r requirements.txt && python main_https.py`), and you get:
+## Out-of-the-box tools
+
+Install the engine (`pip install -r requirements.txt && python main_https.py`),
+and **19 of the 69 tools** work straight away:
 
 - **RDKit-backed cheminformatics on user-supplied SMILES** — `calculate_properties`, `get_molecule_info`, `get_molecule_profile` (basic path), `batch_profile`, `screen_library`
 - **Public-API integrations** (open APIs, no keys required) — `search_chembl`, `search_clinical_trials`, `search_biorxiv`, `search_literature` (PubMed; `PINECONE_API_KEY` adds a curated semantic index on top). Transient network failures possible; these hit external services.
 - **MD pre-flight (RCSB structure classification)** — `audit_system`
+- **Protein structure lookup** — `get_protein_structure`, by PDB ID or a known protein name, straight from RCSB. A sequence with no experimental structure needs `OPENFOLD3_URL` for the de-novo fallback; without it the tool says so and the lookup path still works.
 - **Job tracking** — `get_job_status`, `cancel_job`
 - **Run audit trails** — `save_funnel_stage`, `get_funnel_audit`, `list_funnels`. A run's tool calls and its saved stages are kept in the local audit file (`~/.novo/audit.jsonl`); the dashboard's Activity → Runs shows them as a timeline.
 - **Platform meta** — `get_platform_info`
@@ -41,9 +45,9 @@ Every other tool is already in the codebase — hidden until you wire the servic
 
 ### Omics tools
 
-Requires: `NOVOMCP_DB_HOST` pointing at a Postgres with the omics schema loaded.
+Requires: either the local SQLite omics pack (installed at `~/.novo/omics/omics.db`, or wherever `NOVOMCP_OMICS_DB` points) or `NOVOMCP_DB_HOST` pointing at a Postgres with the omics schema loaded. See [optional data services](optional-data-services.md#omics-database-target-discovery-patient-stratification).
 
-Unlocks: `target_discovery`, `stratify_patients`, `validate_target`.
+Unlocks: `target_discovery`, `stratify_patients`, `validate_target`. The same check decides whether `run_novo_ag` returns the full 11-stage funnel or a setup guide.
 
 ### Patent search
 
@@ -59,9 +63,9 @@ Each service is a Docker image (`ghcr.io/novomcp/<service>:latest`). Point the e
 |---|---|
 | `AUTODOCK_GPU_URL` | `dock_molecules`, `dock_with_strain` |
 | `GROMACS_MD_URL` | `run_molecular_dynamics`, `generate_dynamics` |
-| `OPENFOLD3_URL` | `predict_structure`, `get_protein_structure`, `get_structure_result` |
+| `OPENFOLD3_URL` | `predict_structure`, `get_structure_result` (and `get_protein_structure`'s de-novo fallback, which is otherwise a lookup-only tool) |
 | `NOVOMCP_QM_URL` | 8 quantum-mechanical tools (xTB / CREST / MCPB.py) |
-| `NOVOMCP_NNP_URL` | `compute_energy`, `optimize_geometry_nnp` (AIMNet2 / MACE / ANI-2x) |
+| `NOVOMCP_NNP_URL` | `compute_energy`, `optimize_geometry_nnp`, `batch_geometry_relaxation` (MACE / ANI-2x) |
 | `NOVOMCP_PROPERTIES_URL` | `predict_pka`, `predict_solubility`, `predict_bde` |
 | `NOVOMCP_NEB_URL` | `find_transition_state` |
 | `ADDIE_MODELS_URL` | `predict_admet` (31 ADMET predictions) |
@@ -112,10 +116,10 @@ The alternative would be to always show the full 69 tools and return "service un
 Hidden-until-wired means:
 - **Users see a working demo, not a lot of gray options.** First impressions matter.
 - **`tools/list` is the truth.** Every tool in it works. LLM clients that pick tools autonomously (Claude, Cursor, Zed) never try something that will fail.
-- **Progressive disclosure.** As users add services, tools appear. The 18-tool starter set grows into the full catalog only when they've earned it by configuring what backs it.
+- **Progressive disclosure.** As users add services, tools appear. The 19-tool starter set grows into the full catalog only when they've earned it by configuring what backs it.
 
 ## Related
 
-- [Quickstart](quickstart.md) — get the 18 default tools running
+- [Quickstart](quickstart.md) — get the 19 default tools running
 - [Deploying services](deploying-services/README.md) — wire up compute services to unlock more tools
 - [Optional data services](optional-data-services.md) — data + auxiliary services

@@ -4,10 +4,61 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+- `compose.cpu.yml`, an overlay that brings up the CPU compute stack —
+  `chem-props`, `addie-models`, `novomcp-properties` and `novomcp-qm` — already
+  wired to the engine and the dashboard:
+  `docker compose -f docker-compose.yml -f compose.cpu.yml up`.
+
 ### Changed
+- `get_protein_structure` is now one of the always-available tools: looking a
+  structure up in RCSB by PDB ID or protein name needs no service. A bare
+  install now lists **19 of 69** tools, not 18. `OPENFOLD3_URL` still gates
+  `predict_structure`, `get_structure_result`, and this tool's de-novo
+  prediction fallback for a sequence with no experimental structure.
+- `run_novo_ag` (`agm`) counts the local SQLite omics pack as the omics stage,
+  the same way the omics tools do. Before, it asked for `NOVOMCP_DB_HOST` and
+  returned a setup guide even when the pack was installed.
 - The web dashboard has the new NovoMCP look: forest green and gold, the winged N logo, and Schibsted Grotesk, Inter and JetBrains Mono, all bundled with the app. Light and dark themes both follow it. Every status now has an icon or a word as well as a color.
 
 ### Fixed
+- Service ports in `.env.example` now match what each image listens on
+  (`addie-models` 8025, `autodock-gpu` 8022, `gromacs-md` 8024,
+  `lead-optimization` 8023, `novomcp-properties` 8030, `novomcp-qm` 8031,
+  `novomcp-nnp` 8032), with a note on the two pairs that collide on one host.
+  `CHEM_PROPS_URL` and `GROMACS_API_KEY` were missing from the file.
+- `docs/deploying-services/openfold3.md` documented `PREDICT_STRUCTURE_URL`,
+  which the engine never reads; structure prediction is wired with
+  `OPENFOLD3_URL` whether the image behind it is OpenFold3, Chai or Boltz.
+- `docs/deploying-services/README.md` said similarity search and compliance
+  filtering run in-process. Both are service-backed and hidden until wired.
+  `docs/optional-data-services.md` listed `search_similar` as in-process too.
+- The `chem-props` verification calls in the docs used endpoints the service
+  doesn't serve (`/api/v1/calculate`, `/api/properties`); the engine calls
+  `/chem-props/calculate_single`.
+- `docs/deploying-services/novomcp-neb.md` documented port 8034; the image
+  listens on 8032, which collides with `novomcp-nnp`.
+- Gnina was listed as a wrapped compute backend in the README and NOTICE files;
+  the engine has no Gnina path (docking is AutoDock-GPU).
+- AIMNet2 was named as an NNP backend in the README, the NOTICE files, the
+  dashboard's connector list and two docs pages. The published `novomcp-nnp`
+  image serves MACE-MPA-0 and ANI-2x only, and asking for any other `method`
+  already returned "not available".
+- The per-service env-var tables listed variables the services don't read, and
+  missed names they do. `gromacs-md` reads `MAX_CONCURRENT_SIMS`,
+  `LOCAL_RESULTS_DIR` and `RESULTS_HOST_DIR` (not `MAX_CONCURRENT`,
+  `RESULTS_DIR`, `RESEND_API_KEY` or `HMR_HYDROGEN_MASS_DA`, so the
+  email-on-completion note went too); `autodock-gpu` reads
+  `MAX_CONCURRENT_DOCKING`, `NRUNS` and `MAX_POSES`; the NEB image count and
+  iteration cap, the NNP backend/engine choice and the properties batch size
+  are per-request arguments rather than env vars. Each service's inbound
+  API-key variable is now in its table.
+- `novomcp-nnp.md` said `engine=alchemi` returns `503` without the ALCHEMI
+  toolkit. It falls back to the ASE path instead, and there is no
+  `ALCHEMI_ENABLED` variable.
+- The count of default tools that read a public API left out `audit_system`,
+  which fetches from RCSB when it is given a PDB ID rather than structure text.
+  Six of the 19 reach a public API, and the docs now name each one.
 - With Pinecone configured, `search_literature` now falls back to PubMed when the index query or the query embedding fails. Before, a failed index query returned zero papers, and a failed embedding could return unrelated ones.
 - `search_patents` now reports an error when the search fails, instead of zero patents or unrelated ones.
 

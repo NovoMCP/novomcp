@@ -41,10 +41,13 @@ Or in `docker-compose.yml`, uncomment `CHEM_PROPS_URL` under `engine.environment
 curl -s http://localhost:8003/health
 # {"status":"healthy","service":"chem-props"}
 
-curl -s -X POST http://localhost:8003/api/v1/calculate \
-  -H 'Content-Type: application/json' \
-  -d '{"smiles":"CC(=O)Oc1ccccc1C(=O)O"}'
+curl -s -X POST 'http://localhost:8003/chem-props/calculate_single?smiles=CC(%3DO)Oc1ccccc1C(%3DO)O'
 # {molecular_weight, logp, tpsa, ... }
+
+# Or a batch, the way `screen_library` calls it:
+curl -s -X POST http://localhost:8003/chem-props/calculate \
+  -H 'Content-Type: application/json' \
+  -d '[{"smiles":"CC(=O)Oc1ccccc1C(=O)O"}]'
 ```
 
 ## Tools that light up
@@ -59,5 +62,4 @@ curl -s -X POST http://localhost:8003/api/v1/calculate \
 | Var | Default | Purpose |
 |---|---|---|
 | `PORT` | `8003` | HTTP listen port |
-| `WORKERS` | `2` | Uvicorn workers |
-| `LOG_LEVEL` | `info` | Log verbosity |
+| `API_KEY` | (unset) | Set it to require an `X-Api-Key` header; unset serves every caller |

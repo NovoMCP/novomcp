@@ -172,7 +172,8 @@ Table and column names are checked against a strict pattern and every value is b
 The following are self-contained in the engine and require no external services beyond what's listed in `requirements.txt`:
 
 - `calculate_properties`, `get_molecule_info` — RDKit descriptors
-- `search_similar` — Morgan fingerprint similarity (basic path)
+- `get_molecule_profile` (basic path), `batch_profile`, `screen_library` — the same RDKit path over one molecule or a list
+- `get_protein_structure` — RCSB PDB lookup by PDB ID or known protein name
 - `search_chembl` — public ChEMBL REST API
 - `search_clinical_trials` — public ClinicalTrials.gov API
 - `run_novo_ag` — returns the discovery-funnel prompt template

@@ -1,0 +1,94 @@
+# NovoMCP — the CPU compute stack, as an overlay on docker-compose.yml.
+#
+#   docker compose -f docker-compose.yml -f compose.cpu.yml up
+#
+# Step two after `docker compose up`: the engine and dashboard from the base
+# file, plus every compute service that runs on a laptop — no GPU, no cloud
+# credentials, no API keys. Each one is wired to the engine (and to the
+# dashboard, which reports whether it answers) on the port its own image
+# listens on, the same ports .env.example and docs/deploying-services/ use.
+#
+# What it adds to a bare engine (19 of 69 tools):
+#   chem-props          calculate_properties against RDKit in a service
+#   addie-models        predict_admet, analyze_admet_trajectory, and the ADMET
+#                       section of get_molecule_profile / screen_library
+#   novomcp-properties  predict_solubility, predict_bde (pKa needs the opt-in
+#                       NonCommercial weights — see the service's page)
+#   novomcp-qm          the 8 xTB / CREST quantum-mechanical tools
+#
+# Weights download from Hugging Face on first boot (~1 GB for addie-models),
+# so the first `up` takes a few minutes and needs internet. Nothing is metered.
+#
+# The omics tools (target_discovery, validate_target, stratify_patients) need
+# the SQLite data pack, which is a download rather than a container:
+#
+#   curl -LO https://github.com/NovoMCP/novomcp/releases/download/omics-pack-v1/omics-core.sqlite.gz
+#   python scripts/omics-pack/install_omics_pack.py omics-core.sqlite.gz
+#
+# That installs to ~/.novo/omics/omics.db. The engine container reads the pack
+# from the novomcp-audit volume, so copy it in and restart the engine:
+#
+#   docker compose cp ~/.novo/omics/omics.db engine:/root/.novo/omics/omics.db
+#   docker compose restart engine
+#
+# GPU services (docking, MD, structure prediction, NNP) stay in
+# docker-compose.yml as commented blocks; see docs/deploying-services/.
+
+services:
+  engine:
+    environment:
+      CHEM_PROPS_URL: http://chem-props:8003
+      ADDIE_MODELS_URL: http://addie-models:8025
+      NOVOMCP_PROPERTIES_URL: http://novomcp-properties:8030
+      NOVOMCP_QM_URL: http://novomcp-qm:8031
+      # The engine ATTACHes the omics pack from here when the file exists.
+      NOVOMCP_OMICS_DB: /root/.novo/omics/omics.db
+    depends_on:
+      - chem-props
+      - addie-models
+      - novomcp-properties
+      - novomcp-qm
+
+  # The dashboard checks each service from where it runs, so it needs the same
+  # URLs as the engine (Connections also stores them in credentials.env).
+  web:
+    environment:
+      CHEM_PROPS_URL: http://chem-props:8003
+      ADDIE_MODELS_URL: http://addie-models:8025
+      NOVOMCP_PROPERTIES_URL: http://novomcp-properties:8030
+      NOVOMCP_QM_URL: http://novomcp-qm:8031
+
+  chem-props:
+    image: ghcr.io/novomcp/chem-props:latest
+    container_name: novomcp-chem-props
+    ports: ["8003:8003"]
+    restart: unless-stopped
+    # RDKit descriptors, similarity, BOILED-Egg. ~200 MB, CPU only.
+
+  addie-models:
+    image: ghcr.io/novomcp/addie-models:latest
+    container_name: novomcp-addie-models
+    ports: ["8025:8025"]
+    restart: unless-stopped
+    # 31 ADMET models + the 22-model TDC overlay. Weights pull from Hugging
+    # Face on first boot (~1 GB), so /health reports unhealthy until they load.
+
+  novomcp-properties:
+    image: ghcr.io/novomcp/novomcp-properties:latest
+    container_name: novomcp-properties
+    ports: ["8030:8030"]
+    environment:
+      # Per-atom charges for the charge-based pKa routes.
+      NOVOMCP_QM_URL: http://novomcp-qm:8031
+      # pKa weights are CC-BY-NC-SA-4.0 and opt-in: uncomment for
+      # non-commercial use. Left unset, the pKa endpoints return 503 and
+      # solubility + BDE work as normal.
+      # HF_PKA_MODEL_REPO: NovoMCP/novomcp-pka
+    restart: unless-stopped
+
+  novomcp-qm:
+    image: ghcr.io/novomcp/novomcp-qm:latest
+    container_name: novomcp-qm
+    ports: ["8031:8031"]
+    restart: unless-stopped
+    # xTB / CREST / sTDA. CPU only; CREST conformer searches want 8+ cores.

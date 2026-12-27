@@ -131,7 +131,7 @@ In Claude Desktop:
 
 - Look for the **tools icon** (hammer or plug shape) near the message input
 - Or go to **Settings → Developer → MCP Servers**
-- `novomcp` should show as connected with 18 tools (the always-available set; the other 51 in the 69-tool catalog appear as you wire backing services — see [tool-availability.md](tool-availability.md))
+- `novomcp` should show as connected with 19 tools (the always-available set; the other 50 in the 69-tool catalog appear as you wire backing services — see [tool-availability.md](tool-availability.md))
 
 In the terminal running the engine, you should see an incoming request when Claude connects — that's the initialize handshake.
 
@@ -309,7 +309,7 @@ Expected on the first tool call. Claude mints a `funnel_id` automatically per se
 
 If the server connects but no tools show:
 
-- Check the engine log for the `tools/list` request — if it arrives and returns 18+ tools (18 on a fresh install; more as backing services are wired), the client is filtering somewhere
+- Check the engine log for the `tools/list` request — if it arrives and returns 19+ tools (19 on a fresh install; more as backing services are wired), the client is filtering somewhere
 - In Claude Desktop, try **Settings → Developer → Restart connectors** if available
 - Verify with a direct curl: `curl -X POST http://localhost:8018/mcp/ -H 'Authorization: Bearer x' -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | python3 -m json.tool`
 

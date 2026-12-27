@@ -7,8 +7,9 @@ NovoMCP is an agent-callable engine that exposes molecular intelligence, cheminf
 One engine. Two domains. Four surfaces.
 
 - **Surfaces:** MCP connector, REST API, Workbench (desktop + web), Next.js dashboard.
-- **Wrappers over open compute:** RDKit, GROMACS, AutoDock-GPU, OpenFold, Chai, Boltz, Gnina, xTB, ANI-2x, AIMNet2, MACE.
+- **Wrappers over open compute:** RDKit, GROMACS, AutoDock-GPU, OpenFold, Chai, Boltz, xTB, CREST, ANI-2x, MACE.
 - **Governance:** every tool call carries a `funnel_id` and lands in a pluggable audit sink. Local mode writes JSON-lines to `~/.novo/audit.jsonl`; hosted mode writes to a certified audit service.
+- **Dual-licensed:** the tree is **Apache-2.0** (what GitHub's badge reports), except the orchestration core in `orchestrator/src/novomcp/mcp/`, which is **BSL 1.1** and converts to Apache-2.0 on **2029-07-12**. Self-hosting, modification and production use are permitted today; see [Licensing](#licensing).
 
 ## Quickstart
 
@@ -91,7 +92,7 @@ npm run dev
 
 Then open **http://localhost:3000**. The dashboard's server-side routes proxy to the engine at `NOVOMCP_ENGINE_URL` (default `http://localhost:8018`); set that env var if your engine runs elsewhere.
 
-> **Tools available: "N of 69"** — a bare local install has **18 of 69** tools working immediately (profiles, property calc, ChEMBL/clinical-trials/bioRxiv/PubMed-literature search, library screening, MD pre-flight, job status, run audit trails, and the agm/mgm autonomous-mode triggers). The rest are capability-gated: each unlocks as you wire its optional service (ADMET, docking, MD, QM, NNP, omics, molecule index…). The dashboard shows the live count and which env var unlocks each capability.
+> **Tools available: "N of 69"** — a bare local install has **19 of 69** tools working immediately (profiles, property calc, ChEMBL/clinical-trials/bioRxiv/PubMed-literature search, library screening, RCSB protein-structure lookup, MD pre-flight, job status, run audit trails, and the agm/mgm autonomous-mode triggers). The rest are capability-gated: each unlocks as you wire its optional service (ADMET, docking, MD, QM, NNP, omics, molecule index…). The dashboard shows the live count and which env var unlocks each capability.
 
 ## Configuration
 
@@ -131,8 +132,8 @@ Every surface is a thin backend-configurable client. Point it at a local engine 
                             ▼
                     ┌───────────────┐
                     │ Service       │  RDKit • GROMACS • AutoDock
-                    │ wrappers      │  OpenFold • Boltz • Gnina
-                    └───────────────┘  xTB • ANI-2x • Chai
+                    │ wrappers      │  OpenFold • Boltz • Chai
+                    └───────────────┘  xTB • ANI-2x • MACE
 ```
 
 The spine (auth / metering / audit) is a runtime boundary, the same code runs standalone or as part of a larger deployment depending on which implementations you wire in.

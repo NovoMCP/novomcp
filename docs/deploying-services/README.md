@@ -2,7 +2,13 @@
 
 NovoMCP's engine is thin, it orchestrates tool calls but the heavy lifting (docking, molecular dynamics, protein structure, quantum-mechanical calculations, ADMET inference) lives in **separate compute services**. Each is optional. You deploy the ones you need, point the engine at them via env vars, and the corresponding tools "light up."
 
-The engine works without any of them. Property calculation, similarity search, literature lookups, and compliance filtering run in-process. Everything else requires a downstream service.
+The engine works without any of them. Property calculation runs in-process
+(RDKit), literature and ChEMBL lookups go straight to public APIs, and
+structural alerts come from RDKit's own FilterCatalog. Similarity search and
+compliance screening are **not** in-process: `search_similar` needs a molecule
+index (`NOVOMCP_MOLECULE_INDEX_URL`) and `check_compliance` needs a compliance
+service (`NOVOMCP_COMPLIANCE_URL`); both tools stay hidden until you wire one.
+Everything else requires a downstream service.
 
 ## Tool → service dependency matrix
 
@@ -31,7 +37,7 @@ The engine works without any of them. Property calculation, similarity search, l
 | `parameterize_metal` | `novomcp-qm` | CPU + your own Gaussian (two-phase; Gaussian-only). |
 | `predict_frontier_orbitals` | `novomcp-qm` | CPU. |
 | `compute_energy` | `novomcp-nnp` | GPU or CPU. MLIP single-point energy. |
-| `optimize_geometry_nnp` | `novomcp-nnp` | GPU or CPU. AIMNet2 / MACE / ANI-2x. |
+| `optimize_geometry_nnp` | `novomcp-nnp` | GPU or CPU. MACE or ANI-2x. |
 | `predict_pka` | `novomcp-properties` | CPU. Trained pKa model (weights NonCommercial, opt-in). |
 | `predict_solubility` | `novomcp-properties` | CPU. |
 | `predict_bde` | `novomcp-properties` | CPU. |
@@ -63,9 +69,14 @@ Full env-var list per service is documented in each service's page.
 
 **Tier 1, Turnkey CPU-only** (a laptop is enough):
 ```bash
-docker compose up
+docker compose up                                    # engine + dashboard only
+docker compose -f docker-compose.yml -f compose.cpu.yml up    # + the CPU services
 ```
-The bundled `docker-compose.yml` runs the engine + optional CPU services (`chem-props`, `addie-models`). Uncomment the blocks you want.
+`docker compose up` brings up the engine and the dashboard. The overlay adds the
+CPU compute services — `chem-props`, `addie-models`, `novomcp-properties` and
+`novomcp-qm` — already wired to the engine on their own ports, which is the
+step-two stack most installs want. `docker-compose.yml` also carries each
+service as a commented block if you'd rather uncomment them one at a time.
 
 **Tier 2, Add a GPU** (workstation or single cloud GPU instance):
 Deploy each GPU service as its own container. See per-service pages below.
@@ -88,7 +99,7 @@ AWS Marketplace and GCP Cloud Marketplace listings under development.
 - [`autodock-gpu.md`](./autodock-gpu.md), molecular docking (AutoDock-GPU)
 - [`gromacs-md.md`](./gromacs-md.md), molecular dynamics (GROMACS, HMR)
 - [`openfold3.md`](./openfold3.md), protein structure prediction (also Chai-1, Boltz-2 compatible)
-- [`novomcp-nnp.md`](./novomcp-nnp.md), neural network potentials (AIMNet2, MACE, ANI-2x)
+- [`novomcp-nnp.md`](./novomcp-nnp.md), neural network potentials (MACE, ANI-2x)
 - [`novomcp-neb.md`](./novomcp-neb.md), transition-state search (CI-NEB)
 
 Every service follows the same pattern: docker image at `ghcr.io/novomcp/<service>:latest`, env var `<SERVICE_NAME_UPPER>_URL` wires the engine to it, structured errors when unreachable.
