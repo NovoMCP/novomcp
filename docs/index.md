@@ -11,7 +11,7 @@ One engine. Two domains. Four surfaces.
 Molecular intelligence is scattered — RDKit in one notebook, an ADMET model in another, a docking rig on a cluster, a compliance check in a spreadsheet, literature search in a browser tab. Wiring all of it into something an AI agent can actually *call* is the work nobody wants to redo per project. NovoMCP collapses it into one engine:
 
 - **Agent-callable by default.** 69 tools over MCP JSON-RPC plus a curated REST API — the same catalog whether you drive it from Claude Desktop, Cursor, a script, or the discovery funnel.
-- **Runs on your laptop, day one.** 19 tools work with no API keys and nothing to provision. (Five of the 19 default tools query public APIs — ChEMBL, ClinicalTrials.gov, bioRxiv, PubMed literature; the rest are fully offline.) The rest unlock as you deploy compute or bring data — nothing is gated behind a signup to get started.
+- **Runs on your laptop, day one.** 19 tools work with no API keys and nothing to provision. (Six of the 19 default tools read public APIs — ChEMBL, ClinicalTrials.gov, bioRxiv and PubMed literature for search, and RCSB for `get_protein_structure` and for `audit_system` when it is given a PDB ID; the rest are fully offline.) The rest unlock as you deploy compute or bring data — nothing is gated behind a signup to get started.
 - **An engine, not a wrapper.** Intent recognition, orchestration planning, semantic tool search, and a governed 11-stage discovery funnel are built in — not left as an exercise for the caller.
 - **Pluggable where it counts.** Auth, metering, audit, and LLM provider each swap via env vars, so the same core runs unauthenticated on a laptop or metered-and-audited in production.
 

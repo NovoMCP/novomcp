@@ -12,6 +12,8 @@ NovoMCP ships a 69-tool catalog. Which ones are actually usable depends on what 
 
 Once you set the env var for a hidden tool's dependency, it appears in `tools/list` on the next `initialize` handshake. No restart required for MCP clients if they refresh their tool list.
 
+<span id="out-of-the-box-tools-18" />
+
 ## Out-of-the-box tools
 
 Install the engine (`pip install -r requirements.txt && python main_https.py`),

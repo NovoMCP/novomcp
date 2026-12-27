@@ -174,6 +174,18 @@ function render(lines, ctx, mode) {
       continue;
     }
 
+    // A line holding nothing but `<span id="…" />` is a legacy anchor: the old
+    // id of a heading that has since been renamed, kept so the address the
+    // MkDocs site published still lands on its section (see
+    // scripts/legacy-addresses.json). It goes to the site as written, and is
+    // left out of the markdown the chat reads, where an empty span is noise.
+    const legacyAnchor = line.match(/^<span id="[a-z0-9-]+"\s*\/>$/);
+    if (legacyAnchor) {
+      if (mode === 'mdx') res.push(line);
+      i++;
+      continue;
+    }
+
     const heading = line.match(/^(#{2,6}) (.+?)\s*#*$/);
     let text = rewriteLinks(line, ctx.file);
     if (mode === 'mdx') {

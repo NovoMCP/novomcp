@@ -56,6 +56,9 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 - `novomcp-nnp.md` said `engine=alchemi` returns `503` without the ALCHEMI
   toolkit. It falls back to the ASE path instead, and there is no
   `ALCHEMI_ENABLED` variable.
+- The count of default tools that read a public API left out `audit_system`,
+  which fetches from RCSB when it is given a PDB ID rather than structure text.
+  Six of the 19 reach a public API, and the docs now name each one.
 - With Pinecone configured, `search_literature` now falls back to PubMed when the index query or the query embedding fails. Before, a failed index query returned zero papers, and a failed embedding could return unrelated ones.
 - `search_patents` now reports an error when the search fails, instead of zero patents or unrelated ones.
 

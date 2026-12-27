@@ -8,7 +8,7 @@
 # dashboard, which reports whether it answers) on the port its own image
 # listens on, the same ports .env.example and docs/deploying-services/ use.
 #
-# What it adds to a bare engine (18 of 69 tools):
+# What it adds to a bare engine (19 of 69 tools):
 #   chem-props          calculate_properties against RDKit in a service
 #   addie-models        predict_admet, analyze_admet_trajectory, and the ADMET
 #                       section of get_molecule_profile / screen_library
