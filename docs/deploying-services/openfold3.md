@@ -2,7 +2,7 @@
 
 Protein structure prediction. OpenFold3 (open reimplementation) exposed as HTTP.
 
-Alternatives on the same wire format: Chai-1, Boltz-2. You can swap the image and change nothing else, the engine talks to any of them via the same `PREDICT_STRUCTURE_URL` env var.
+Alternatives on the same wire format: Chai-1, Boltz-2. You can swap the image and change nothing else, the engine talks to any of them via the same `OPENFOLD3_URL` env var — the var names the slot, not the model.
 
 ## Pre-reqs
 
@@ -39,9 +39,12 @@ First boot pulls the model weights (~15 GB), takes a few minutes.
 
 ```bash
 export OPENFOLD3_URL=http://localhost:8025
-# or the generic env var, which works for OpenFold3 / Chai / Boltz interchangeably:
-export PREDICT_STRUCTURE_URL=http://localhost:8025
 ```
+
+This is the only var the engine reads for structure prediction, whichever of
+the three images is behind it. `addie-models` listens on 8025 too, so if you
+run both, publish this one on another host port (`-p 8026:8025`) and point
+`OPENFOLD3_URL` there.
 
 ## Verify
 

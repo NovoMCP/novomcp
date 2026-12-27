@@ -76,7 +76,8 @@ Same two checks, no GPU and no cold start. For example:
 
 ```bash
 curl -s "$CHEM_PROPS_URL/health"
-curl -s -X POST "$CHEM_PROPS_URL/api/properties" -H 'Content-Type: application/json' -d '{"smiles":"CC(=O)Oc1ccccc1C(=O)O"}'
+# The exact call the engine's calculate_properties makes:
+curl -s -X POST "$CHEM_PROPS_URL/chem-props/calculate_single?smiles=CC(%3DO)Oc1ccccc1C(%3DO)O"
 # → real RDKit descriptors for aspirin (MW 180.16, LogP ~1.31, TPSA 63.6, QED ~0.55)
 ```
 

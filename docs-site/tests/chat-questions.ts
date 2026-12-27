@@ -22,7 +22,7 @@ export const questions: Question[] = [
   { ask: 'How do I start the engine and the dashboard together?', says: [/docker compose up/, /3000/], links: ['/quickstart/'] },
   { ask: 'What port does the engine listen on?', says: [/8018/] },
   { ask: 'How do I let other machines on my network reach the engine?', says: [/NOVOMCP_HOST=0\.0\.0\.0/, /firewall/i] },
-  { ask: 'Do I need an API key to get started?', says: [/\bno\b|don't|not need/i, /18/] },
+  { ask: 'Do I need an API key to get started?', says: [/\bno\b|don't|not need/i, /19/] },
   { ask: 'Where is the audit log kept?', says: [/~\/\.novo\/audit\.jsonl/] },
   { ask: 'Wie installiere ich die Engine mit pip?', says: [/pip install novomcp/, /\b(und|die|der|mit|eine)\b/] },
 
@@ -33,7 +33,7 @@ export const questions: Question[] = [
   { ask: 'Can I use this without installing the full engine?', says: [/novomcp-lite/] },
 
   // Tools and what unlocks them
-  { ask: 'Which tools work without any setup?', says: [/18/, /calculate_properties/], links: ['/tool-availability/'] },
+  { ask: 'Which tools work without any setup?', says: [/19/, /calculate_properties/], links: ['/tool-availability/'] },
   { ask: 'How do I turn on docking?', says: [/AUTODOCK_GPU_URL/, /GPU/], links: ['/deploying-services/autodock-gpu/', '/tool-availability/'] },
   { ask: 'What do I need for molecular dynamics?', says: [/GROMACS_MD_URL|gromacs-md/, /GPU/], links: ['/deploying-services/gromacs-md/'] },
   { ask: 'Why is search_patents missing from my tool list?', says: [/PINECONE_API_KEY/], links: ['/tool-availability/', '/optional-data-services/'] },

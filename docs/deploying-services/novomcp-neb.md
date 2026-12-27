@@ -14,21 +14,27 @@ Transition-state search via climbing-image nudged elastic band (CI-NEB). Uses tb
 ```bash
 docker run -d \
   --name novomcp-neb \
-  -p 8034:8034 \
+  -p 8033:8032 \
   --restart unless-stopped \
   ghcr.io/novomcp/novomcp-neb:latest
+
+The image listens on **8032**, the same default as
+[novomcp-nnp](./novomcp-nnp.md). The `-p 8033:8032` above publishes it on a
+free host port so the two can run side by side; if you aren't running the NNP
+service, `-p 8032:8032` is fine. Either way, wire the engine to the host port
+you published.
 ```
 
 ## Wire into the engine
 
 ```bash
-export NOVOMCP_NEB_URL=http://localhost:8034
+export NOVOMCP_NEB_URL=http://localhost:8033
 ```
 
 ## Verify
 
 ```bash
-curl -s http://localhost:8034/health
+curl -s http://localhost:8033/health
 # {"status":"healthy","tblite_version":"0.4.0","ase_version":"3.22.1"}
 ```
 
@@ -40,7 +46,7 @@ curl -s http://localhost:8034/health
 
 | Var | Default | Purpose |
 |---|---|---|
-| `PORT` | `8034` | HTTP listen port |
+| `PORT` | `8032` | HTTP listen port (inside the container) |
 | `NEB_IMAGES` | `9` | Number of images along the path (odd) |
 | `NEB_MAX_STEPS` | `100` | Convergence iteration cap |
 | `MAX_CONCURRENT` | `2` | Simultaneous NEB jobs |

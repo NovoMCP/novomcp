@@ -144,7 +144,7 @@ curl -s http://localhost:8018/mcp/tools \
   | python3 -m json.tool
 ```
 
-`LocalAuthGate` accepts any bearer token — `x` works fine. Returns the 18 always-available tools; the other 51 in the 69-tool catalog appear as you wire their backing services (see [tool-availability.md](tool-availability.md)).
+`LocalAuthGate` accepts any bearer token — `x` works fine. Returns the 19 always-available tools; the other 50 in the 69-tool catalog appear as you wire their backing services (see [tool-availability.md](tool-availability.md)).
 
 ### Get a molecule profile (aspirin)
 
@@ -217,13 +217,13 @@ The engine and the dashboard are **two separate processes**. The dashboard's ser
 
     Open **http://localhost:3000**. Set `NOVOMCP_ENGINE_URL` if your engine runs somewhere other than `http://localhost:8018`.
 
-Once connected, the dashboard shows **Tools available: 18 of 69** — the 18 that work with nothing wired, out of the full catalog. That count climbs as you [deploy services](deploying-services/README.md); the dashboard lists which env var unlocks each capability. See [Tool availability](tool-availability.md) for the full map.
+Once connected, the dashboard shows **Tools available: 19 of 69** — the 19 that work with nothing wired, out of the full catalog. That count climbs as you [deploy services](deploying-services/README.md); the dashboard lists which env var unlocks each capability. See [Tool availability](tool-availability.md) for the full map.
 
 ### What runs where
 
 | | Where it runs | How you connect it |
 |---|---|---|
-| Engine, RDKit properties, the 18 default tools | Your machine | Nothing to do |
+| Engine, RDKit properties, the 19 default tools | Your machine | Nothing to do |
 | Compute services: ADMET, docking, MD, QM, NN potentials, properties, structure, molecule index | Your hardware, or a DGX Spark ([Novo Station](novo-station-dgx-spark.md), which runs all of them plus the dashboard) | **Connections → Self-hosted compute**: the service's URL |
 | Compliance screening (closed source) | The paid API, api.novomcp.com | **Connections → NovoMCP compliance**: `https://api.novomcp.com/v1/compliance` and your API key; each check is billed to that key's account |
 | LLM, data connectors, observability | The provider you choose | **Connections**, under each category |
