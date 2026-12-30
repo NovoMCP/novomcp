@@ -26,7 +26,7 @@ Everything else requires a downstream service.
 | `dock_with_strain` | `autodock-gpu` + `novomcp-qm` | Docking + GFN2-xTB strain check. |
 | `run_molecular_dynamics` | `gromacs-md` | **NVIDIA GPU required.** GROMACS with HMR. |
 | `generate_dynamics` | `gromacs-md` | Same. |
-| `predict_structure` | `openfold3` | **NVIDIA GPU required.** Or use Chai, Boltz. |
+| `predict_structure` | `openfold3` | **NVIDIA API key required**, no GPU — the service proxies NVIDIA's hosted OpenFold3. Self-host instead with OpenFold3, Chai-1 or Boltz-2. |
 | `get_protein_structure` | (external RCSB PDB) | Requires internet. |
 | `run_qm_calculation` | `novomcp-qm` | CPU. xTB / CREST. |
 | `run_conformer_search` | `novomcp-qm` | CPU. CREST. |
@@ -98,7 +98,7 @@ AWS Marketplace and GCP Cloud Marketplace listings under development.
 **GPU services**:
 - [`autodock-gpu.md`](./autodock-gpu.md), molecular docking (AutoDock-GPU)
 - [`gromacs-md.md`](./gromacs-md.md), molecular dynamics (GROMACS, HMR)
-- [`openfold3.md`](./openfold3.md), protein structure prediction (also Chai-1, Boltz-2 compatible)
+- [`openfold3.md`](./openfold3.md), protein structure prediction — a proxy to NVIDIA's hosted OpenFold3, with self-hosting alternatives
 - [`novomcp-nnp.md`](./novomcp-nnp.md), neural network potentials (MACE, ANI-2x)
 - [`novomcp-neb.md`](./novomcp-neb.md), transition-state search (CI-NEB)
 

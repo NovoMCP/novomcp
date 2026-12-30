@@ -1,83 +1,125 @@
 # openfold3
 
-Protein structure prediction. OpenFold3 (open reimplementation) exposed as HTTP.
+Protein structure prediction. **This service is a thin proxy to NVIDIA's hosted
+OpenFold3.** It carries no model weights and needs no GPU: it forwards your
+request to `health.api.nvidia.com`, tracks the job in Redis, and hands the
+result back on the engine's wire format.
 
-Alternatives on the same wire format: Chai-1, Boltz-2. You can swap the image and change nothing else, the engine talks to any of them via the same `OPENFOLD3_URL` env var — the var names the slot, not the model.
+That is worth stating plainly, because the slot's name invites the other
+assumption. If you want structure prediction running entirely on your own
+hardware, this is not the page for it — see [Swapping
+providers](#swapping-providers) below.
 
 ## Pre-reqs
 
-- NVIDIA GPU with **≥40 GB memory** for full-length proteins (A100-40G, A100-80G, H100)
-- L40S / A10G work for short sequences (<300 residues)
-- Docker + [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html)
-- CUDA 12.x drivers
-- Model weights (bundled in the image; ~15 GB download on first pull)
+- An **NVIDIA API key** with access to `biology/openfold/openfold3`, from
+  [build.nvidia.com](https://build.nvidia.com/) — note the prediction endpoint
+  itself lives on `health.api.nvidia.com`
+- **Redis**, for job state and progress updates
+- No GPU, no CUDA, no weights download. The image is a FastAPI app on
+  `python:3.11-slim`
 
 ## Deploy
 
-**Via docker-compose:**
-
-Uncomment the `openfold3` block in `docker-compose.yml`, then:
-```bash
-docker compose up openfold3
-```
-
-**Standalone:**
-
-```bash
-docker run -d \
-  --name novomcp-openfold3 \
-  --gpus all \
-  -p 8025:8025 \
-  -v openfold3-weights:/weights \
-  --restart unless-stopped \
-  ghcr.io/novomcp/openfold3:latest
-```
-
-First boot pulls the model weights (~15 GB), takes a few minutes.
+No public image is published for this service today. Run it from source, or put
+your own server behind the same contract — the engine only cares about the
+endpoints in [Wire format](#wire-format).
 
 ## Wire into the engine
 
 ```bash
-export OPENFOLD3_URL=http://localhost:8025
+export OPENFOLD3_URL=http://localhost:8027
 ```
 
-This is the only var the engine reads for structure prediction, whichever of
-the three images is behind it. `addie-models` listens on 8025 too, so if you
-run both, publish this one on another host port (`-p 8026:8025`) and point
-`OPENFOLD3_URL` there.
+That is the only var the engine reads for structure prediction, whatever is
+behind it.
+
+**On ports.** The service listens on **8024** by default, which is also
+`gromacs-md`'s documented port. Container ports don't collide, but host ports
+do, so publish this one somewhere free — `-p 8027:8024` — and point
+`OPENFOLD3_URL` at the host port you chose. 8021, 8023 and 8027–8029 are
+unclaimed by the other services.
 
 ## Verify
 
 ```bash
-curl -s http://localhost:8025/health
-# {"status":"healthy","gpu_available":true,"weights_loaded":true}
+curl -s http://localhost:8027/health
+# {"status":"healthy","service":"openfold3","port":8024,
+#  "redis":"connected","timestamp":"..."}
 ```
+
+`redis` reports `disconnected` when job state is unavailable. The service still
+answers, but predictions cannot be tracked.
+
+## Wire format
+
+Three endpoints, all authenticated with an `X-API-Key` header:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/predict` | Submit; returns `job_id` and `status` |
+| `GET` | `/status/{job_id}` | Poll progress |
+| `GET` | `/result/{job_id}` | Fetch the finished structure |
+| `GET` | `/health` | Unauthenticated liveness |
+
+`POST /predict` takes a list of molecules and an output format:
+
+```json
+{
+  "molecules": [
+    {"type": "protein", "id": "A", "sequence": "MKTAYIAKQRQISFVKSHFSRQ"},
+    {"type": "ligand",  "id": "B", "smiles": "CC(=O)Oc1ccccc1C(=O)O"}
+  ],
+  "output_format": "pdb"
+}
+```
+
+A molecule carries `sequence`, `smiles` or `ccd_code` depending on its `type`,
+and an optional `msa`. `output_format` is `pdb` or `cif`. Results are cached in
+Redis for an hour.
+
+Anything that implements those four endpoints can fill this slot.
 
 ## Tools that light up
 
 - `predict_structure`, from sequence to PDB
 - `get_structure_result`, retrieve completed predictions
 
+Both degrade honestly without the service: `get_protein_structure` still
+resolves PDB IDs and known protein names from RCSB with no service at all, and
+`OPENFOLD3_URL` only adds the de-novo fallback for a sequence with no
+experimental structure.
+
 ## Swapping providers
 
-To use Chai-1 or Boltz instead:
-```bash
-docker stop novomcp-openfold3
-docker run -d --gpus all -p 8025:8025 --name novomcp-chai \
-  ghcr.io/novomcp/chai-server:latest
-```
-Same env var, same tool call surface.
+The proxy exists because NVIDIA hosts OpenFold3 and we use it. Nothing stops
+you running the model yourself behind the same four endpoints:
+
+- **OpenFold3** — [`aqlaboratory/openfold-3`](https://github.com/aqlaboratory/openfold-3),
+  Apache-2.0, code and parameters, academic and commercial use. Note the hyphen
+  in the repository name.
+- **Chai-1** — [`chaidiscovery/chai-lab`](https://github.com/chaidiscovery/chai-lab),
+  Apache-2.0 for code and weights, commercial use included.
+- **Boltz-2** — [`jwohlwend/boltz`](https://github.com/jwohlwend/boltz), MIT.
+
+None of these speak the wire format above out of the box; you adapt them to it,
+or adapt this slot to them. The engine side changes nothing either way.
+
+A GPU matters only on this path. Full-length proteins want ≥40 GB (A100, H100);
+short sequences run on an L40S or A10G.
 
 ## Env vars
 
 | Var | Default | Purpose |
 |---|---|---|
-| `PORT` | `8025` | HTTP listen port |
-| `MAX_LENGTH` | `1500` | Reject sequences longer than this (memory guard) |
-| `NUM_RECYCLES` | `3` | Recycles per prediction (accuracy vs speed) |
+| `NVIDIA_API_KEY` | — | NVIDIA credential. `OPENFOLD_API_KEY` is read first if set |
+| `API_KEY` | a fixed fallback | The key callers send as `X-API-Key`. **Set this.** The code falls back to a hard-coded value, so a deployment that leaves it unset is effectively unauthenticated |
+| `REDIS_URL` | `redis://localhost:6379` | Job state and progress |
+| `PORT` | `8024` | HTTP listen port |
 
 ## Cost
 
-- **Small protein (100 res):** ~30 seconds on A100
-- **Large protein (1000 res):** ~5 minutes on A100-80G
-- **Cheapest reliable option:** L40S at ~$1/hr spot; A10G struggles above ~400 residues
+Predictions are billed by NVIDIA against your API key, not by compute you run.
+The proxy allows 15 minutes per request and asks NVIDIA to poll internally for
+up to 300 seconds before returning, so a long prediction completes in one call
+rather than many.
