@@ -25,14 +25,22 @@ No public image is published for this service today. Run it from source, or put
 your own server behind the same contract — the engine only cares about the
 endpoints in [Wire format](#wire-format).
 
+Whatever you run needs three things set: `NVIDIA_API_KEY` for the upstream
+call, `API_KEY` for the key the engine will send, and `REDIS_URL` for job
+state.
+
 ## Wire into the engine
 
 ```bash
 export OPENFOLD3_URL=http://localhost:8027
+export OPENFOLD3_API_KEY=<the same key>   # sent as the X-API-Key header
 ```
 
-That is the only var the engine reads for structure prediction, whatever is
-behind it.
+Both are needed. The engine proxies `/openfold3/{path}` through to that URL,
+drops whatever `x-api-key` the caller sent, and injects `OPENFOLD3_API_KEY` in
+its place — so this value has to match the service's own `API_KEY`. Set the URL
+and forget the key and the service answers 401, which surfaces as a failed
+prediction rather than a wiring error.
 
 **On ports.** The service listens on **8024** by default, which is also
 `gromacs-md`'s documented port. Container ports don't collide, but host ports
@@ -113,7 +121,7 @@ short sequences run on an L40S or A10G.
 | Var | Default | Purpose |
 |---|---|---|
 | `NVIDIA_API_KEY` | — | NVIDIA credential. `OPENFOLD_API_KEY` is read first if set |
-| `API_KEY` | a fixed fallback | The key callers send as `X-API-Key`. **Set this.** The code falls back to a hard-coded value, so a deployment that leaves it unset is effectively unauthenticated |
+| `API_KEY` | a fixed fallback | The key the engine must send, as `X-API-Key`; match it with `OPENFOLD3_API_KEY`. **Set this.** The code falls back to a hard-coded value, so a deployment that leaves it unset is effectively unauthenticated |
 | `REDIS_URL` | `redis://localhost:6379` | Job state and progress |
 | `PORT` | `8024` | HTTP listen port |
 
