@@ -88,6 +88,24 @@ Redis for an hour.
 
 Anything that implements those four endpoints can fill this slot.
 
+### Two behaviours worth knowing
+
+**Predictions through the engine are single-sequence.** NVIDIA requires MSA data
+for a protein sequence, so when a request arrives without one the service
+synthesises a self-MSA — the query sequence alone, as a one-row alignment. The
+`predict_structure` tool exposes no `msa` field, so every prediction made
+through the engine takes that path. MSA depth is one of the larger factors in
+structure-prediction accuracy, and single-sequence results are weaker wherever
+coevolution carries the signal. Call `/predict` directly with an `msa` to avoid
+it, or supply one through a slot implementation of your own.
+
+**Chain IDs are rewritten to fit the output format.** `pdb` allows a single
+character, so a longer `id` is truncated to its first character and upper-cased;
+`cif` allows up to four. Non-alphanumeric characters are dropped and an empty
+result becomes `A`. Two molecules whose ids differ only after the first
+character therefore land on the same chain in `pdb` output — give them distinct
+leading characters, or ask for `cif`.
+
 ## Tools that light up
 
 - `predict_structure`, from sequence to PDB
