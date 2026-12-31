@@ -52,7 +52,7 @@ If someone asks "is there a CLI?" — `novo` is on the roadmap; for now the MCP 
 New versions ship weekly. Your install tells you when there's a new one — check the boot log for a line like:
 
 ```
-NovoMCP v2.0.0 running. A newer release is available: https://github.com/NovoMCP/novomcp/releases/latest
+NovoMCP v2.1.0 running. A newer release is available: https://github.com/NovoMCP/novomcp/releases/latest
 ```
 
 You can also ask the engine at any time via any MCP client:
@@ -98,8 +98,8 @@ docker restart novomcp   # or however your compose/k8s manifest names it
 
 Tags: `:latest` tracks `main`; `:sha-<short>` pins an exact `main` build; `:X.Y.Z`
 (plus the moving `:X.Y` and `:X`) are published on each release tag. The version
-tags carry no leading `v` — the release is tagged `v2.0.0` in git, but the image
-is `ghcr.io/novomcp/novomcp:2.0.0`.
+tags carry no leading `v` — the release is tagged `v2.1.0` in git, but the image
+is `ghcr.io/novomcp/novomcp:2.1.0`.
 
 ### Homebrew (later)
 
@@ -112,7 +112,7 @@ brew upgrade novomcp
 On the first boot after an upgrade, you'll see:
 
 ```
-NovoMCP upgraded from v1.4.3 → v2.0.0. Release notes: https://github.com/NovoMCP/novomcp/blob/main/docs/changelog.md
+NovoMCP upgraded from v2.0.0 → v2.1.0. Release notes: https://github.com/NovoMCP/novomcp/blob/main/docs/changelog.md
 ```
 
 Then follow the changelog link to read what changed.

@@ -3410,11 +3410,21 @@ MCP_RESOURCE_DATA = {
     # test_release_metadata.py fails if the newest entry is not the engine version.
     "changelog": {
         "current_version": ENGINE_VERSION,
-        "last_updated": "2026-12-25T00:00:00Z",
+        "last_updated": "2026-12-31T00:00:00Z",
         "total_tools": len(MCP_TOOLS),
         "note": "If tools listed in recent changes are not visible in your tool list, the service they need may not be configured. After configuring it, restart the engine and reconnect your MCP connection.",
         "full_changelog": "https://github.com/NovoMCP/novomcp/blob/main/CHANGELOG.md",
         "recent_changes": [
+            {
+                "version": "2.1.0",
+                "date": "2026-12-31",
+                "changes": [
+                    "get_protein_structure is always available: looking up a structure by PDB ID or protein name needs no service",
+                    "run_novo_ag accepts the local SQLite omics pack for its omics stage",
+                    "search_literature falls back to PubMed when the Pinecone query or embedding fails, instead of returning zero papers",
+                    "search_patents reports an error when the search fails, instead of zero or unrelated patents"
+                ]
+            },
             {
                 "version": "2.0.0",
                 "date": "2026-12-25",

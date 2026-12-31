@@ -1024,7 +1024,7 @@ async def mcp_health():
     return {
         "status": "ok",
         "server": "NovoMCP",
-        "version": "2.0.0",
+        "version": ENGINE_VERSION,
         "transport": "streamable-http",
         "tools_available": len(MCP_TOOLS)
     }
@@ -1053,7 +1053,7 @@ async def mcp_info():
     return {
         "name": "NovoMCP",
         "description": "Molecular Intelligence MCP Server - 15 tools, 4 resources, 5 prompts for ADMET predictions, regulatory compliance, literature search, molecular analysis, and autonomous discovery funnels",
-        "version": "2.0.0",
+        "version": ENGINE_VERSION,
         "protocol": "mcp",
         "transport": "streamable-http",
         "capabilities": {

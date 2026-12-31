@@ -1003,7 +1003,7 @@ async def root(request: Request):
     return {
         "name": surface_name,
         "service": f"{surface_name} — NovoMCP computational chemistry engine",
-        "version": "2.0.0",
+        "version": _engine_version,
         "protocol": "MCP 2025-06-18",
         "transport": "streamable-http",
         "description": description,
