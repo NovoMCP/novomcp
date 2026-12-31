@@ -21,13 +21,25 @@ providers](#swapping-providers) below.
 
 ## Deploy
 
-No public image is published for this service today. Run it from source, or put
-your own server behind the same contract — the engine only cares about the
-endpoints in [Wire format](#wire-format).
+```bash
+docker run -d \
+  --name novomcp-openfold3 \
+  -p 8027:8024 \
+  -e NVIDIA_API_KEY=<your-nvidia-key> \
+  -e API_KEY=<choose-a-key> \
+  -e REDIS_URL=redis://host.docker.internal:6379 \
+  --restart unless-stopped \
+  ghcr.io/novomcp/openfold3:latest
+```
 
-Whatever you run needs three things set: `NVIDIA_API_KEY` for the upstream
-call, `API_KEY` for the key the engine will send, and `REDIS_URL` for job
-state.
+Source: [`NovoMCP/openfold3`](https://github.com/NovoMCP/openfold3), Apache-2.0.
+Three things must be set — `NVIDIA_API_KEY` for the upstream call, `API_KEY` for
+the key the engine will send, and `REDIS_URL` for job state. `API_KEY` has no
+default and the service exits without one, so a container that starts is a
+container whose authentication is configured.
+
+Or put your own server behind the same contract: the engine only cares about the
+endpoints in [Wire format](#wire-format).
 
 ## Wire into the engine
 
