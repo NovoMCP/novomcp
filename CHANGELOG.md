@@ -4,6 +4,8 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-31
+
 ### Added
 - `compose.cpu.yml`, an overlay that brings up the CPU compute stack —
   `chem-props`, `addie-models`, `novomcp-properties` and `novomcp-qm` — already
@@ -20,6 +22,7 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   the same way the omics tools do. Before, it asked for `NOVOMCP_DB_HOST` and
   returned a setup guide even when the pack was installed.
 - The web dashboard has the new NovoMCP look: forest green and gold, the winged N logo, and Schibsted Grotesk, Inter and JetBrains Mono, all bundled with the app. Light and dark themes both follow it. Every status now has an icon or a word as well as a color.
+- The package author is listed as NovoMCP.
 
 ### Fixed
 - Service ports in `.env.example` now match what each image listens on
@@ -61,6 +64,10 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   Six of the 19 reach a public API, and the docs now name each one.
 - With Pinecone configured, `search_literature` now falls back to PubMed when the index query or the query embedding fails. Before, a failed index query returned zero papers, and a failed embedding could return unrelated ones.
 - `search_patents` now reports an error when the search fails, instead of zero patents or unrelated ones.
+- The engine's health and server-info endpoints take their version from the engine instead of a fixed `2.0.0`.
+
+### Removed
+- Old logo images, starter icons and an unregistered service worker that the dashboard no longer used.
 
 ## [2.0.0] - 2026-12-25
 
