@@ -16,7 +16,7 @@ license = "Apache-2.0 AND BUSL-1.1"
 # Copies of the repo-root files: a build can only include files under this
 # directory. CI (smoke.yml, security job) fails if they drift from the originals.
 license-files = ["LICENSE", "LICENSE.core", "NOTICE"]
-authors = [{ name = "NovoMCP (Quant NexusAI Inc.)" }]
+authors = [{ name = "NovoMCP" }]
 keywords = ["computational-chemistry", "mcp", "drug-discovery", "materials-science", "cheminformatics", "admet"]
 classifiers = [
     "Intended Audience :: Science/Research",
