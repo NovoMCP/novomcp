@@ -151,7 +151,7 @@ short sequences run on an L40S or A10G.
 | Var | Default | Purpose |
 |---|---|---|
 | `NVIDIA_API_KEY` | — | NVIDIA credential. `OPENFOLD_API_KEY` is read first if set |
-| `API_KEY` | a fixed fallback | The key the engine must send, as `X-API-Key`; match it with `OPENFOLD3_API_KEY`. **Set this.** The code falls back to a hard-coded value, so a deployment that leaves it unset is effectively unauthenticated |
+| `API_KEY` | **none — required** | The key the engine must send, as `X-API-Key`; match it with `OPENFOLD3_API_KEY`. The service exits at startup without it, so a container that starts is one whose authentication is configured |
 | `REDIS_URL` | `redis://localhost:6379` | Job state and progress |
 | `PORT` | `8024` | HTTP listen port |
 
