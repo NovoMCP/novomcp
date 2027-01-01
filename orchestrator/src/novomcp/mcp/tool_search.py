@@ -24,6 +24,13 @@ Core whitelist
 A handful of tools are always returned regardless of query — platform info,
 metering status, funnel logging, autonomous trigger, job polling. Ensures
 the caller can always orient itself even if retrieval misses.
+
+Tool gate
+---------
+Retrieval always returns its nearest matches, even when no tool applies. With
+NOVO_TOOL_GATE=on, a small model first decides whether the message asks for
+something the catalog can do, and retrieval is skipped when it doesn't. Off by
+default; see tool_gate.py.
 """
 
 from __future__ import annotations
@@ -37,6 +44,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from . import tool_gate
 from .tools import MCP_TOOLS
 
 logger = logging.getLogger(__name__)
@@ -587,6 +595,7 @@ async def search(
         "tools": [ {name, description, inputSchema, similarity} ],
         "_meta": { "mode", "index_size", "retrieved", "whitelist", "manifest" }
     }
+    With NOVO_TOOL_GATE=on, "_meta" also has "gate": { "status", "label", ... }.
     """
     index = get_index()
     response: Dict[str, Any] = {"query": query, "template": template, "tools": []}
@@ -640,7 +649,15 @@ async def search(
 
     # 2) Retrieval — embedding-primary, keyword fallback.
     retrieval_mode = "none"
-    if not template or not TEMPLATE_MANIFESTS.get(template):
+    needs_retrieval = not template or not TEMPLATE_MANIFESTS.get(template)
+    if tool_gate.is_enabled():
+        if needs_retrieval:
+            gate = await tool_gate.classify(query, index.tools)
+            needs_retrieval = not gate.blocks_retrieval
+        else:
+            gate = tool_gate.GateResult("skipped", reason="template")
+        meta["gate"] = gate.to_meta()
+    if needs_retrieval:
         if index.embeddings is not None:
             retrieval_mode = "embedding"
             query_vec = await _embed_query(query)

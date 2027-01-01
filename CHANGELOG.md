@@ -4,6 +4,13 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+- An optional check in tool search, off by default. With `NOVO_TOOL_GATE=on`, a
+  small model decides whether a message asks for something a tool can do, and
+  search returns no retrieved tools when it doesn't. If the check can't run,
+  search works as before. Each message is sent to the chosen provider while it
+  is on; see `docs/configuring-llm.md`.
+
 ## [2.1.0] - 2026-12-31
 
 ### Added

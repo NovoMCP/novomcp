@@ -33,6 +33,10 @@ class LlmResponse:
     """Normalized model turn: free text, a request to use tools, or both."""
     text: Optional[str] = None
     tool_uses: list[ToolUse] = field(default_factory=list)
+    stop_reason: Optional[str] = None  # provider's own wording
+    # {"input": n, "output": n}. Anthropic adds "cache_read" and "cache_write",
+    # which are already counted in "input".
+    usage: Optional[dict[str, Optional[int]]] = None
 
     @property
     def wants_tools(self) -> bool:
@@ -41,6 +45,10 @@ class LlmResponse:
 
 class LlmError(Exception):
     """Provider/transport error surfaced to the agent loop."""
+
+    def __init__(self, message: str, status: Optional[int] = None):
+        super().__init__(message)
+        self.status = status  # HTTP status, when the provider sent one
 
 
 class LlmProvider:
@@ -62,6 +70,8 @@ class LlmProvider:
         max_tokens: int = 4096,
         timeout: float = 120.0,
         client: Optional[httpx.AsyncClient] = None,
+        extra_body: Optional[dict[str, Any]] = None,
+        cache_system: bool = False,
     ):
         self.model = model
         self.api_key = api_key
@@ -69,6 +79,8 @@ class LlmProvider:
         self.max_tokens = max_tokens
         self.timeout = timeout
         self._client = client  # injectable for tests
+        self.extra_body = extra_body or {}  # provider-specific request fields
+        self.cache_system = cache_system  # Anthropic only; others ignore it
 
     async def chat(self, system: str, messages: list[dict], tools: list[dict]) -> LlmResponse:
         raise NotImplementedError
@@ -83,7 +95,7 @@ class LlmProvider:
         except httpx.HTTPError as exc:
             raise LlmError(f"{self.name}: transport error: {exc}") from exc
         if resp.status_code >= 400:
-            raise LlmError(f"{self.name}: HTTP {resp.status_code}: {resp.text[:500]}")
+            raise LlmError(f"{self.name}: HTTP {resp.status_code}: {resp.text[:500]}", status=resp.status_code)
         return resp.json()
 
 
@@ -98,9 +110,13 @@ class AnthropicProvider(LlmProvider):
             "messages": messages,  # already Anthropic-native
         }
         if system:
-            body["system"] = system
+            body["system"] = (
+                [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
+                if self.cache_system else system
+            )
         if tools:
             body["tools"] = tools
+        body.update(self.extra_body)
         headers = {
             "x-api-key": self.api_key,
             "anthropic-version": "2023-06-01",
@@ -116,7 +132,25 @@ class AnthropicProvider(LlmProvider):
                 text_parts.append(block.get("text", ""))
             elif btype == "tool_use":
                 tool_uses.append(ToolUse(id=block["id"], name=block["name"], input=block.get("input", {})))
-        return LlmResponse(text="\n".join(p for p in text_parts if p) or None, tool_uses=tool_uses)
+        return LlmResponse(
+            text="\n".join(p for p in text_parts if p) or None,
+            tool_uses=tool_uses,
+            stop_reason=data.get("stop_reason"),
+            usage=self._usage(data.get("usage") or {}),
+        )
+
+    @staticmethod
+    def _usage(raw: dict) -> dict[str, Optional[int]]:
+        """Anthropic's input_tokens leaves out cached tokens; count them in."""
+        read = raw.get("cache_read_input_tokens") or 0
+        write = raw.get("cache_creation_input_tokens") or 0
+        uncached = raw.get("input_tokens")
+        return {
+            "input": None if uncached is None else uncached + read + write,
+            "output": raw.get("output_tokens"),
+            "cache_read": read,
+            "cache_write": write,
+        }
 
 
 class OpenAIProvider(LlmProvider):
@@ -134,6 +168,7 @@ class OpenAIProvider(LlmProvider):
                 for t in tools
             ]
             body["tool_choice"] = "auto"
+        body.update(self.extra_body)
         headers = {"Authorization": f"Bearer {self.api_key}", "content-type": "application/json"}
         data = await self._post(f"{self.base_url}{self.completions_path}", headers, body)
 
@@ -146,7 +181,13 @@ class OpenAIProvider(LlmProvider):
             except (json.JSONDecodeError, TypeError):
                 args = {}
             tool_uses.append(ToolUse(id=call["id"], name=fn["name"], input=args))
-        return LlmResponse(text=msg.get("content"), tool_uses=tool_uses)
+        usage = data.get("usage") or {}
+        return LlmResponse(
+            text=msg.get("content"),
+            tool_uses=tool_uses,
+            stop_reason=data["choices"][0].get("finish_reason"),
+            usage={"input": usage.get("prompt_tokens"), "output": usage.get("completion_tokens")},
+        )
 
     @staticmethod
     def _to_openai_messages(system: str, messages: list[dict]) -> list[dict]:
