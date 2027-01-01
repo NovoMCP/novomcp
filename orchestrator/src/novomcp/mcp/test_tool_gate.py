@@ -94,7 +94,8 @@ def test_other_labels_return_only_the_whitelist(monkeypatch, label):
 
 
 @pytest.mark.parametrize("provider,reason", [
-    (FakeProvider(error=LlmError("HTTP 500")), "provider_error"),
+    (FakeProvider(error=LlmError("transport error")), "provider_error"),
+    (FakeProvider(error=LlmError("HTTP 429", status=429)), "http_429"),
     (FakeProvider(error=KeyError("choices")), "provider_error"),
     (FakeProvider("I think this is a question."), "unreadable_reply"),
     (FakeProvider('{"label": "maybe"}'), "unreadable_reply"),
@@ -221,17 +222,21 @@ def test_provider_request_and_usage():
     anthropic_reply = {
         "content": [{"type": "text", "text": "ok"}],
         "stop_reason": "end_turn",
-        "usage": {"input_tokens": 3, "output_tokens": 1},
+        "usage": {"input_tokens": 3, "output_tokens": 1, "cache_read_input_tokens": 40},
     }
     response, sent = _wire("anthropic", anthropic_reply, extra_body={"thinking": {"type": "disabled"}})
     assert sent["thinking"] == {"type": "disabled"}
     assert "temperature" not in sent
     assert (response.text, response.stop_reason) == ("ok", "end_turn")
-    assert response.usage == {"input": 3, "output": 1}
+    assert response.usage == {"input": 43, "output": 1, "cache_read": 40, "cache_write": 0}
 
-    # Existing callers pass no extra_body and must send the same request as before.
+    _, sent = _wire("anthropic", anthropic_reply, cache_system=True)
+    assert sent["system"] == [{"type": "text", "text": "s", "cache_control": {"type": "ephemeral"}}]
+
+    # Existing callers pass neither option and must send the same request as before.
     _, sent = _wire("anthropic", anthropic_reply)
     assert set(sent) == {"model", "max_tokens", "messages", "system"}
+    assert sent["system"] == "s"
 
     response, sent = _wire("openai", {
         "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
