@@ -23,6 +23,10 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   file now gives 8027 and names the real collision, and documents
   `OPENFOLD3_API_KEY`, which the engine sends as `X-API-Key` on every
   prediction call.
+- `deploying-services/openfold3.md` contradicted itself about that key: the
+  prose says the service has no default and exits without one, while the env
+  table three paragraphs below still described a hard-coded fallback, removed
+  from the service since. The table now matches the prose.
 - The README said Chai-1 and Boltz-2 "speak the same wire format as OpenFold3",
   which the service's own page contradicts: neither serves this contract out of
   the box, and each needs a wrapper. The slot is a contract, not a model.
