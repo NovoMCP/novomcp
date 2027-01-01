@@ -17,7 +17,14 @@ function AskButton({ open, onClick, className = '' }: { open: boolean; onClick: 
   );
 }
 
-export function DocsShell({ tree, chat, children }: { tree: Root; chat: boolean; children: ReactNode }) {
+interface ShellProps {
+  tree: Root;
+  chat: boolean;
+  feedback: boolean;
+  children: ReactNode;
+}
+
+export function DocsShell({ tree, chat, feedback, children }: ShellProps) {
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen((value) => !value), []);
   const close = useCallback(() => setOpen(false), []);
@@ -37,6 +44,7 @@ export function DocsShell({ tree, chat, children }: { tree: Root; chat: boolean;
       }}
       links={[
         { text: 'novomcp.com', url: 'https://novomcp.com', external: true },
+        ...(feedback ? [{ text: 'Feedback', url: '/feedback/' }] : []),
         ...(chat ? [{ type: 'custom' as const, on: 'nav' as const, children: <AskButton open={open} onClick={toggle} /> }] : []),
       ]}
       sidebar={{ collapsible: false }}

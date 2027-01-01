@@ -42,6 +42,16 @@ The rules the model follows are in `lib/chat.ts`. Answers can only link to these
 
 `npm run test-chat -- <model>` needs the provider settings but not `DOCS_CHAT=on`. To run it without a key on your machine, add `DOCS_CHAT_API_KEY` as a repository secret on GitHub and start the **docs-chat-test** workflow. Its log is public and shows the questions and any answers that failed.
 
+## The feedback form
+
+`/feedback/` asks people how setup went, without an account. The page and the links to it stay hidden until `DOCS_FEEDBACK_KEY` is set and the site is rebuilt.
+
+1. On [web3forms.com](https://web3forms.com), create a form for the address that should get the answers, and copy its access key. The key is public by design and ends up in the page.
+2. Set how long Web3Forms keeps a copy of the answers. The default is three years.
+3. Set `DOCS_FEEDBACK_KEY` to the key and rebuild. In `.env.local`, use a form of your own, because every test sends a real email.
+
+The questions are in `components/feedback-form.tsx`.
+
 ## Set it up on Vercel
 
 1. Import the repository and set **Root Directory** to `docs-site`. Leave "Include files outside the root directory" on, because the build reads `../docs` and `../CHANGELOG.md`.

@@ -345,3 +345,46 @@ figure.shiki {
   color: var(--color-fd-muted-foreground);
   cursor: not-allowed;
 }
+
+/* The feedback form */
+.feedback-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.feedback-field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background: var(--color-fd-background);
+  color: var(--color-fd-foreground);
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.feedback-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.feedback-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--action);
+}
+
+.feedback-send {
+  min-height: 44px;
+}
+
+.feedback-send[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
