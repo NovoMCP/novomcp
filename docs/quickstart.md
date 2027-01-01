@@ -103,6 +103,8 @@ pip install -e .
 python main_https.py      # or: novomcp
 ```
 
+When the engine is up it prints **NovoMCP … is ready**, its addresses, and a command that profiles aspirin. If you see that message, the install worked. For the full start-up log, set `LOG_LEVEL=DEBUG`.
+
 The engine boots with:
 
 - **Auth**: none required (`LocalAuthGate`, every request resolves to a `local` user with unlimited tier)

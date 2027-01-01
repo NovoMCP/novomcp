@@ -10,6 +10,10 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   search returns no retrieved tools when it doesn't. If the check can't run,
   search works as before. Each message is sent to the chosen provider while it
   is on; see `docs/configuring-llm.md`.
+- The engine says when it is ready, with its addresses and a first command to try. If its port is taken, it says what to do.
+
+### Changed
+- The start-up log no longer lists every route and every service that isn't connected. Set `LOG_LEVEL=DEBUG` to see them.
 
 ## [2.1.0] - 2026-12-31
 
