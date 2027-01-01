@@ -1,0 +1,61 @@
+name: Setup problem
+description: Installing, starting or connecting NovoMCP did not work
+title: "Setup: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. The [troubleshooting page](https://docs.novomcp.com/troubleshooting/) covers the common problems.
+        This page is public, so leave out keys, passwords and confidential structures.
+  - type: dropdown
+    id: route
+    attributes:
+      label: How did you install it?
+      options:
+        - uvx
+        - pip
+        - Docker Compose
+        - Prebuilt Docker image
+        - From source
+        - novomcp-lite
+        - Novo Station (DGX Spark)
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Which system?
+      options:
+        - macOS
+        - Windows
+        - Windows with WSL
+        - Linux
+        - Cloud machine
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Which versions of Python and NovoMCP?
+      description: "`python3 --version` shows the first. Leave it empty for Docker."
+      placeholder: Python 3.12, NovoMCP 2.1.0
+  - type: input
+    id: assistant
+    attributes:
+      label: Which assistant were you connecting, if any?
+      placeholder: Claude Desktop, Cursor, Codex, Zed
+  - type: textarea
+    id: happened
+    attributes:
+      label: What did you do, and what happened?
+      description: The command you ran, and where it stopped.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What did it print?
+      description: The last 20 lines or so. If your version has `novomcp doctor`, its output helps most.
+      render: text

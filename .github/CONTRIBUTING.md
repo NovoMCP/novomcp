@@ -4,8 +4,9 @@ Thanks for taking an interest. NovoMCP is a **reference-quality project with a s
 
 ## Where to start
 
+- **Setup problems**, use the [setup problem form](https://github.com/NovoMCP/novomcp/issues/new?template=1-setup-problem.yml). It asks for the few things that find the cause.
 - **Bug reports**, open an issue with a minimal reproducer. Include your Python version, the exact env vars set (`NOVO_AUTH`, `NOVO_METER`, `NOVO_AUDIT`), and the tool call that failed.
-- **Feature requests**, open an issue that describes the *problem*, not just the *feature*. A well-framed problem tends to attract the person best suited to solve it.
+- **Feature requests**, use the [idea form](https://github.com/NovoMCP/novomcp/issues/new?template=2-idea.yml), or open an issue that describes the *problem*, not just the *feature*. A well-framed problem tends to attract the person best suited to solve it.
 - **Docs improvements**, probably the most impactful place to help early. If the quickstart fails on your machine, that's a bug.
 - **New service wrappers**, the pattern is documented in [`docs/deploying-services/README.md`](../docs/deploying-services/README.md). Thin wrappers over open compute primitives are the sweet spot.
 
