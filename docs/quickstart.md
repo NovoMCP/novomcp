@@ -4,52 +4,54 @@ Boot the NovoMCP engine locally in about 2 minutes. No API keys, nothing to prov
 
 ## Requirements
 
-- **Python 3.10, 3.11 or 3.12** — 3.11 or 3.12 recommended. Python 3.9 hit end-of-life October 2025, and the pinned `numpy`/`rdkit` publish no wheels for 3.13 or 3.14, so those versions need a C compiler and a long source build.
+Nothing but [uv](https://docs.astral.sh/uv/getting-started/installation/), if you take the fastest route below: it brings its own Python. Docker needs no Python either.
 
-Check what you have:
+For `pip` or a checkout you need **Python 3.10 to 3.13**. Check what you have:
 
 ```bash
 python3 --version
 ```
 
-If it says `Python 3.10.x` or newer, skip ahead. Otherwise install a supported version via any of these paths:
+Python 3.9 and 3.14 don't work: 3.9 is past its end of life, and the chemistry packages aren't published for 3.14 yet. If that is what you have, take the fastest route, or install 3.12 beside it:
 
 === "macOS (Homebrew)"
 
     ```bash
-    brew install python@3.11
+    brew install python@3.12
     ```
 
 === "macOS (installer)"
 
-    Download from [python.org/downloads](https://www.python.org/downloads/).
+    Download 3.12 from [python.org/downloads](https://www.python.org/downloads/).
 
 === "Ubuntu / Debian"
 
+    On Ubuntu 22.04 or Debian 12 and later, the system's own Python is a version that works:
+
     ```bash
-    sudo apt install python3.11 python3.11-venv
+    sudo apt install python3 python3-venv
     ```
 
 === "Fedora / RHEL"
 
     ```bash
-    sudo dnf install python3.11
+    sudo dnf install python3.12
     ```
 
 === "Windows"
 
-    Download from [python.org/downloads](https://www.python.org/downloads/), or use WSL and follow the Linux instructions.
+    Download 3.12 from [python.org/downloads](https://www.python.org/downloads/), or use WSL and follow the Linux instructions.
 
 === "pyenv"
 
     ```bash
-    pyenv install 3.11.9
-    pyenv local 3.11.9
+    pyenv install 3.12
+    pyenv local 3.12
     ```
 
 === "uv / conda / mamba / Docker"
 
-    All fine — any Python 3.10+ works. `python:3.11-slim` is a good Docker base.
+    All fine. Ask for Python 3.12; `python:3.12-slim` is a good Docker base.
 
 ## Install and run
 
@@ -58,10 +60,10 @@ If it says `Python 3.10.x` or newer, skip ahead. Otherwise install a supported v
 Run the engine straight from PyPI in one command:
 
 ```bash
-uvx novomcp
+uvx --python 3.12 novomcp
 ```
 
-[`uvx`](https://docs.astral.sh/uv/) fetches the `novomcp` package into a throwaway environment and launches the engine — nothing to clone or install. The first run downloads the dependency set (rdkit, MDAnalysis, …), so give it a minute; later runs are cached.
+[`uvx`](https://docs.astral.sh/uv/) fetches the `novomcp` package, and Python 3.12 if you don't have it, into a throwaway environment and launches the engine — nothing to clone or install. The first run downloads the dependency set (rdkit, MDAnalysis, …), so give it a minute; later runs are cached.
 
 !!! tip "Just want the lightweight cheminformatics subset?"
     `uvx --from 'novomcp-lite[mcp]' novomcp-lite` starts a **stdio** MCP server in seconds — RDKit properties/profiling + public-API search, no backend. The full engine imports the same code, so the two never drift. See [novomcp-lite](https://github.com/NovoMCP/novomcp-lite).
@@ -71,7 +73,7 @@ uvx novomcp
 Into a virtual environment you control:
 
 ```bash
-python3.11 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install novomcp
 novomcp
 ```
@@ -95,7 +97,7 @@ For hacking on the engine itself:
 ```bash
 git clone https://github.com/NovoMCP/novomcp.git
 cd novomcp/orchestrator
-python3.11 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -e .
 python main_https.py      # or: novomcp

@@ -9,12 +9,12 @@ The engine supports two install paths. Both boot it on `http://localhost:8018`; 
 ```bash
 git clone https://github.com/NovoMCP/novomcp.git
 cd novomcp/orchestrator
-python3.11 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python main_https.py
 ```
 
-Requires Python 3.10+. See [troubleshooting.md](troubleshooting.md) if you hit `psycopg2-binary` compile issues on macOS.
+Requires Python 3.10 to 3.13. See [troubleshooting.md](troubleshooting.md) if you hit `psycopg2-binary` compile issues on macOS.
 
 ### Path 2 — Docker Compose (no Python setup needed)
 

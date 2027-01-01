@@ -43,6 +43,18 @@ pip install -r requirements.txt
 python main_https.py
 ```
 
+### Python 3.13 or 3.14 install fails
+
+**Symptoms:** the install stops while building `numpy` or `pydantic-core`, or says it finds no matching `rdkit`.
+
+**Cause:** version 2.1.0 and earlier need a C compiler on Python 3.13, because the `numpy` they ask for has no ready-made build for it. On 3.14, several packages have none yet.
+
+**Fix:** update to the newest version, which supports 3.13, or run the engine on 3.12. `uv` fetches that Python for you and leaves your own alone:
+
+```bash
+uvx --python 3.12 novomcp
+```
+
 ## Boot
 
 ### Engine boots but tools/list returns fewer tools than expected
