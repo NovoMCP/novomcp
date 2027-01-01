@@ -66,6 +66,25 @@ The engine picks a provider in this order:
     4. `OLLAMA_URL` set → Ollama
 3. **None** → disabled (LLM features no-op)
 
+## Tool gate (optional, off by default)
+
+Tool search returns its closest matches even when no tool applies. The tool gate asks a small model whether a message needs a tool, and returns no retrieved tools when it doesn't. The always-included tools, such as `get_platform_info`, still come back.
+
+```bash
+export NOVO_TOOL_GATE=on
+```
+
+| Setting | What it does | Default |
+|---|---|---|
+| `NOVO_TOOL_GATE` | Turns the gate on | off |
+| `NOVO_TOOL_GATE_PROVIDER` | `anthropic`, `openai`, `gemini`, `mistral`, `cohere` or `ollama` | `NOVO_LLM` if set, then whichever of `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is present |
+| `NOVO_TOOL_GATE_MODEL` | Model name; required for `gemini`, `mistral` and `cohere` | `claude-haiku-5-5`, or your `OPENAI_MODEL` or `OLLAMA_MODEL` |
+| `NOVO_TOOL_GATE_TIMEOUT` | Seconds to wait before searching anyway | 1.5 |
+
+**Each message is sent to that provider while the gate is on.** Use `ollama` to keep messages on your own machine; a local model may need a longer timeout. Azure OpenAI isn't supported here yet.
+
+If there is no key, or the call fails or times out, search runs as it does with the gate off. `_meta.gate` in the response shows whether the gate ran and what it decided.
+
 ## What breaks without an LLM?
 
 - **`tool_search` semantic mode**, falls back to keyword-match. Still works, just no embeddings.
