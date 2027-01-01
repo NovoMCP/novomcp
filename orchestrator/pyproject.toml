@@ -28,7 +28,7 @@ classifiers = [
 dynamic = ["version", "dependencies"]
 
 [project.scripts]
-novomcp = "novomcp.main_https:main"
+novomcp = "novomcp.cli:main"
 
 [project.urls]
 Homepage = "https://novomcp.com"

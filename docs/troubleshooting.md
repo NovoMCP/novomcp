@@ -2,6 +2,14 @@
 
 Common install/boot issues and their fixes. If your issue isn't here, [open an issue](https://github.com/NovoMCP/novomcp/issues) — good bug reports become new entries on this page.
 
+Start with the setup check. With the engine running in one window, run this in a second one:
+
+```bash
+novomcp doctor
+```
+
+If you started the engine with `uvx`, use `uvx --python 3.12 novomcp doctor`. It tests Python, the chemistry package, the engine, a first result and the settings of Claude Desktop and Cursor, and names a fix for whatever fails. It changes nothing. Versions up to 2.1.0 don't have it.
+
 ## Install
 
 ### psycopg2 install fails on macOS
