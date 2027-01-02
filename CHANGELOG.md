@@ -8,8 +8,9 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 - An optional check in tool search, off by default. With `NOVO_TOOL_GATE=on`, a
   small model decides whether a message asks for something a tool can do, and
   search returns no retrieved tools when it doesn't. If the check can't run,
-  search works as before. Each message is sent to the chosen provider while it
-  is on; see `docs/configuring-llm.md`.
+  search works as before. Messages about legality, licences or controlled
+  substances skip the check, so it can't hide `check_compliance`. Other messages
+  are sent to the chosen provider while it is on; see `docs/configuring-llm.md`.
 - `novomcp doctor` checks a setup, from Python to the assistant's settings, and names a fix for whatever fails. `novomcp --help` and `--version` answer instead of starting the engine.
 - The engine says when it is ready, with its addresses and a first command to try. If its port is taken, it says what to do.
 
