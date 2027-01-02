@@ -26,7 +26,7 @@ Everything else requires a downstream service.
 | `dock_with_strain` | `autodock-gpu` + `novomcp-qm` | Docking + GFN2-xTB strain check. |
 | `run_molecular_dynamics` | `gromacs-md` | **NVIDIA GPU required.** GROMACS with HMR. |
 | `generate_dynamics` | `gromacs-md` | Same. |
-| `predict_structure` | `openfold3` | **NVIDIA API key required**, no GPU — the service proxies NVIDIA's hosted OpenFold3. Self-host the model instead with OpenFold3, Chai-1 or Boltz-2. |
+| `predict_structure` | `openfold3` | **NVIDIA API key required**, no GPU — the service proxies NVIDIA's hosted OpenFold3. Self-host the model instead with OpenFold3, Chai-1 or Boltz-2, each wrapped to this contract. |
 | `get_protein_structure` | (external RCSB PDB) | Requires internet. |
 | `run_qm_calculation` | `novomcp-qm` | CPU. xTB / CREST. |
 | `run_conformer_search` | `novomcp-qm` | CPU. CREST. |

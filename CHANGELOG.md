@@ -16,6 +16,17 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 ### Changed
 - The start-up log no longer lists every route and every service that isn't connected. Set `LOG_LEVEL=DEBUG` to see them.
 
+### Fixed
+- `.env.example` named 8026 for `OPENFOLD3_URL` and said the image collides with
+  `addie-models` on 8025. Since 2.1.0 the service listens on 8024, which
+  `gromacs-md` already uses, and its page publishes it as `-p 8027:8024`. The
+  file now gives 8027 and names the real collision, and documents
+  `OPENFOLD3_API_KEY`, which the engine sends as `X-API-Key` on every
+  prediction call.
+- The README said Chai-1 and Boltz-2 "speak the same wire format as OpenFold3",
+  which the service's own page contradicts: neither serves this contract out of
+  the box, and each needs a wrapper. The slot is a contract, not a model.
+
 ## [2.1.0] - 2026-12-31
 
 ### Added
