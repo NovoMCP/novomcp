@@ -19,6 +19,8 @@ interface StructureToolInput {
   pdb_size?: number;
   name?: string;
   sequence?: string;
+  /** Where the structure came from: 'rcsb' for experimental, 'openfold3' for predicted. */
+  source?: string;
   confidence_scores?: number[];
   secondary_structure?: {
     helices?: Array<{ start: number; end: number }>;
@@ -294,6 +296,7 @@ function Viewer3D({
   pdbData,
   pdbUrl,
   pdbId,
+  hasConfidence,
   height,
   jobId,
   status,
@@ -304,6 +307,8 @@ function Viewer3D({
   pdbData?: string;
   pdbUrl?: string;
   pdbId?: string;
+  /** The structure carries per-residue pLDDT, so B-factor reads as confidence. */
+  hasConfidence?: boolean;
   height: number;
   jobId?: string;
   status?: string;
@@ -659,7 +664,10 @@ function Viewer3D({
         }}
       >
         {[
-          { key: "bfactor", label: "Confidence" },
+          // NGL colours by the PDB B-factor column either way. In a predicted
+          // structure that column holds pLDDT, so "Confidence" is right; in an
+          // experimental one it is atomic displacement, which is not confidence.
+          { key: "bfactor", label: hasConfidence ? "Confidence" : "B-factor" },
           { key: "chainid", label: "Chain" },
           { key: "residueindex", label: "Position" },
           { key: "sstruc", label: "Secondary" },
@@ -708,7 +716,20 @@ export default function StructureViewer({
     job_id,
     status,
     message,
+    source,
   } = resultData as StructureToolInput;
+
+  // The PDB B-factor column holds pLDDT in a predicted structure and atomic
+  // displacement in an experimental one, so what it means has to be read from
+  // the result. Per-residue scores are the clearest signal, but the engine's
+  // OpenFold3 path returns a predicted structure without them, carrying only
+  // source='openfold3' (utils/pdb_cache.py: the source is 'rcsb' or
+  // 'openfold3'). Treat anything but RCSB with a known prediction marker as
+  // predicted, and fall back to experimental when nothing says otherwise.
+  const isPredicted =
+    !!confidence_scores?.length ||
+    metrics?.plddt_mean !== undefined ||
+    (typeof source === "string" && /openfold|alphafold|esmfold|predict/i.test(source));
 
   return (
     <div className="structure-viewer" style={{ width: "100%" }}>
@@ -757,7 +778,7 @@ export default function StructureViewer({
 
       {/* Confidence legend, for a predicted structure. An experimental one
           carries no pLDDT, and colouring by B-factor there means something else. */}
-      {confidence_scores?.length ? (
+      {isPredicted ? (
         <div style={{ marginBottom: 16 }}>
           <ConfidenceLegend />
         </div>
@@ -765,6 +786,7 @@ export default function StructureViewer({
 
       {/* 3D Viewer */}
       <Viewer3D
+        hasConfidence={isPredicted}
         pdbData={pdb_data}
         pdbUrl={pdb_url}
         pdbId={pdb_id}

@@ -30,8 +30,12 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   now show what went wrong.
 - A tool whose backing service isn't configured no longer reports a transient
   error and suggests retrying.
-- The structure viewer showed a pLDDT confidence legend for experimental
-  structures, which carry no pLDDT.
+- The structure viewer showed a pLDDT confidence legend, and labelled its
+  colour-by-B-factor button "Confidence", for every structure. In an
+  experimental structure that column holds atomic displacement, not
+  confidence. Both now follow the result: a structure is treated as predicted
+  when it carries per-residue pLDDT, a mean pLDDT, or a prediction source such
+  as OpenFold3, and is labelled "B-factor" otherwise.
 - The apps server works with `--stdio`. It sent the engine no key, so every tool
   call was refused; it now sends `NOVOMCP_API_KEY`, or a placeholder that a local
   engine accepts. Its logs go to stderr, so stdout holds only protocol messages.
