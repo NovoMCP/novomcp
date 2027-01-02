@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { DocsBody, DocsPage, DocsTitle, EditOnGitHub, MarkdownCopyButton } from 'fumadocs-ui/layouts/notebook/page';
+import Link from 'next/link';
 import { mdxComponents } from '@/components/mdx';
+import { feedbackKey } from '@/lib/feedback';
 import { REPO_URL } from '@/lib/site';
 import { source } from '@/lib/source';
 
@@ -28,6 +30,15 @@ export default async function Page({ params }: Props) {
       <DocsBody>
         <Body components={mdxComponents} />
       </DocsBody>
+      {feedbackKey() && (
+        <p className="border-t pt-5 text-sm text-fd-muted-foreground">
+          Did something on this page not work?{' '}
+          <Link href={`/feedback/?page=${withSlash(page.url)}`} className="text-fd-primary underline underline-offset-3">
+            Tell us in a minute
+          </Link>
+          , no account needed.
+        </p>
+      )}
     </DocsPage>
   );
 }
