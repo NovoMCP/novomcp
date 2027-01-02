@@ -527,7 +527,7 @@ MCP_TOOLS = {
     "get_molecule_profile": {
         "name": "get_molecule_profile",
         "title": "Get Molecule Profile",
-        "description": "Full molecular profile — the PRIMARY tool for profiling any molecule. Always returns live RDKit physicochemical properties (MW, logP, TPSA, HBD/HBA, rotatable bonds, aromatic rings, QED, Lipinski pass) and RDKit-based structural alerts (PAINS, Brenk). ADMET predictions are attached when the optional ADMET service is configured; otherwise that block comes back null with an availability flag — never an error.",
+        "description": "Full molecular profile — the PRIMARY tool for profiling any molecule. Use it for overall questions about one molecule: is it drug-like, does it follow Lipinski's rule of five, does it look like a reasonable drug candidate. Always returns live RDKit physicochemical properties (MW, logP, TPSA, HBD/HBA, rotatable bonds, aromatic rings, QED, Lipinski pass) and RDKit-based structural alerts (PAINS, Brenk). ADMET predictions are attached when the optional ADMET service is configured; otherwise that block comes back null with an availability flag — never an error.",
         "annotations": {
             "readOnlyHint": True,
             "destructiveHint": False
