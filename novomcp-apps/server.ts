@@ -972,8 +972,7 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
   // =========================================================================
   // Tool: check_compliance - generic compliance hook (NOVOMCP_COMPLIANCE_URL)
   // =========================================================================
-  registerAppTool(
-    server,
+  server.registerTool(
     "check_compliance",
     {
       title: "Check Compliance",
@@ -2224,20 +2223,6 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
           content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
           structuredContent: result,
         };
-      } catch (e) {
-        return formatToolError(e);
-      }
-    },
-  );
-
-        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
-      } catch (e) {
-        return formatToolError(e);
-      }
-    },
-  );
-
-        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
       } catch (e) {
         return formatToolError(e);
       }
