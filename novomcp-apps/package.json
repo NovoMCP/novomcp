@@ -18,7 +18,8 @@
     "dev": "cross-env NODE_ENV=development concurrently 'npm run watch' 'npm run serve'",
     "dev:inspector": "npm run html && vite --config vite.inspector.config.ts",
     "build:inspector": "npm run html && vite build --config vite.inspector.config.ts",
-    "deploy": "./scripts/build-and-deploy.sh"
+    "deploy": "./scripts/build-and-deploy.sh",
+    "check:drift": "python3 scripts/check_drift.py"
   },
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^1.0.0",

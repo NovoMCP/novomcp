@@ -2085,7 +2085,7 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
       description: "Run xTB semi-empirical quantum chemistry calculation. Returns energy (Hartree/kcal), HOMO-LUMO gap, dipole moment. Types: energy, optimize, solvation. Supports charged species (charge) and open-shell systems (uhf). Pass xyz_input to use a pre-optimized geometry for redox thermodynamic cycles.",
       inputSchema: z.object({
         smiles: z.string().describe("SMILES string of the molecule"),
-        calculation_type: z.enum(["energy", "optimize", "solvation"]).default("energy").describe("Calculation type. energy=single-point electronic energy at input geometry, optimize=geometry optimization to nearest minimum, solvation=solvation free energy via ALPB implicit solvent model."),
+        calculation: z.enum(["energy", "optimize", "solvation"]).default("energy").describe("Calculation type. energy=single-point electronic energy at input geometry, optimize=geometry optimization to nearest minimum, solvation=solvation free energy via ALPB implicit solvent model."),
         charge: z.number().int().default(0).describe("Molecular charge. 0=neutral closed-shell, +1=cation, -1=anion, +2/-2=dicatinon/dianion. Required for charged species, radical ions, protonated amines, deprotonated carboxylates, and redox thermodynamic cycles (oxidation = charge+1 uhf+1, reduction = charge-1 uhf+1)."),
         uhf: z.number().int().default(0).describe("Number of unpaired electrons. 0=singlet closed-shell (default), 1=doublet (radical, radical cation, radical anion, open-shell transition metal d1/d9), 2=triplet (O2, carbene, triplet excited state). Required for correct open-shell energies; neutral radicals and redox-generated radical ions must set uhf=1."),
         solvent: z.string().optional().describe("Solvent for ALPB implicit solvation model. Accepts: water, methanol, ethanol, acetone, acetonitrile, dmso, dmf, chloroform, dichloromethane, thf, toluene, benzene, hexane, ether. Omit for gas-phase calculation."),
@@ -2097,14 +2097,14 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
       try {
         const result = await callEngine("run_qm_calculation", args) as Record<string, unknown>;
         // Echo input fields the viewer needs in its header (smiles, charge,
-        // uhf, solvent, calculation_type) in case the backend drops them.
+        // uhf, solvent, calculation) in case the backend drops them.
         if (result) {
           if (!result.smiles && args.smiles) result.smiles = args.smiles;
           if (!result.charge && args.charge !== undefined) result.charge = args.charge;
           if (!result.uhf && args.uhf !== undefined) result.uhf = args.uhf;
           if (!result.solvent && args.solvent) result.solvent = args.solvent;
-          if (!result.calculation_type && args.calculation_type) {
-            result.calculation_type = args.calculation_type;
+          if (!result.calculation && args.calculation) {
+            result.calculation = args.calculation;
           }
         }
         return {

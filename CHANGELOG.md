@@ -5,6 +5,11 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 ## [Unreleased]
 
 ### Added
+- `novomcp-apps/scripts/check_drift.py`, run by CI: compares every tool the
+  apps server declares with the engine's catalog, in description and in
+  parameters. 43 tools are already out of step and are recorded in
+  `scripts/drift-baseline.json`, so only new drift fails. Shrinking that
+  file is the point; `--record` updates it.
 - An optional check in tool search, off by default. With `NOVO_TOOL_GATE=on`, a
   small model decides whether a message asks for something a tool can do, and
   search returns no retrieved tools when it doesn't. If the check can't run,
@@ -21,6 +26,10 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   drug-like?".
 
 ### Fixed
+- `run_qm_calculation` in the apps server declared its parameter as
+  `calculation_type`, while the engine reads `calculation`. Asking for a
+  single-point energy silently ran a geometry optimization instead, the
+  engine's default. Found by the new drift check on its first run.
 - The molecule viewer and the results table said a molecule was clean when the
   engine had flagged it. They read only one of the two structural-alert shapes
   the engine returns; aspirin's Brenk alert showed as "PAINS ✓ Reactive ✓".
