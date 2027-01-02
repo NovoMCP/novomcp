@@ -1,0 +1,6 @@
+# Other bugs and questions can still start from an empty issue.
+blank_issues_enabled: true
+contact_links:
+  - name: Question or discussion
+    url: https://github.com/NovoMCP/novomcp/discussions
+    about: Ask how something works, or show what you are building

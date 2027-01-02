@@ -1,0 +1,28 @@
+name: Idea
+description: Something NovoMCP should do, or do better
+title: "Idea: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem matters more than the feature. Leave out confidential structures, because this page is public.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to work on it?
+      options:
+        - No, I am only sharing the idea
+        - Yes, with some guidance
+        - Yes, I can start
+      default: 0
