@@ -1,6 +1,7 @@
-# PR gate for the MCP apps server: type-check, build every screen, then start it
-# against a real engine and use it as an MCP client would. Path-filtered: only
-# runs when novomcp-apps/ changes.
+# PR gate for the MCP apps server: type-check, build every screen, check its
+# tool surface against the engine's catalog, then start it against a real
+# engine and use it as an MCP client would. Path-filtered: runs when
+# novomcp-apps/ or the engine's tool catalog changes.
 name: apps-check
 
 on:
@@ -9,6 +10,9 @@ on:
     paths:
       - 'novomcp-apps/**'
       - '.github/workflows/apps-check.yml'
+      # The tool surface can drift from either side, so a change to the
+      # engine's catalog has to run this too.
+      - 'orchestrator/src/novomcp/mcp/tools.py'
 
 permissions:
   contents: read
@@ -38,6 +42,9 @@ jobs:
       - name: Type-check and build
         working-directory: novomcp-apps
         run: npm run build
+      - name: Tool surface matches the engine
+        working-directory: novomcp-apps
+        run: python3 scripts/check_drift.py
       - name: Unit tests
         working-directory: novomcp-apps
         run: npm test

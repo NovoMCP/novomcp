@@ -5,6 +5,11 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 ## [Unreleased]
 
 ### Added
+- `novomcp-apps/scripts/check_drift.py`, run by CI: compares every tool the
+  apps server declares with the engine's catalog, in description and in
+  parameters. 43 tools are already out of step and are recorded in
+  `scripts/drift-baseline.json`, so only new drift fails. Shrinking that
+  file is the point; `--record` updates it.
 - An optional check in tool search, off by default. With `NOVO_TOOL_GATE=on`, a
   small model decides whether a message asks for something a tool can do, and
   search returns no retrieved tools when it doesn't. If the check can't run,
@@ -15,6 +20,10 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 - The engine says when it is ready, with its addresses and a first command to try. If its port is taken, it says what to do.
 
 ### Changed
+- `run_qm_calculation` in the apps server now declares its parameter under
+  the engine's canonical name, `calculation`, instead of `calculation_type`.
+  The engine accepts either, so behaviour is unchanged. Found by the new
+  drift check on its first run.
 - The start-up log no longer lists every route and every service that isn't connected. Set `LOG_LEVEL=DEBUG` to see them.
 - The description of `get_molecule_profile` now says when to use it, so semantic
   tool search finds it more often for general questions such as "is this
