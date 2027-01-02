@@ -62,7 +62,17 @@ def schema_keys(config: str) -> list[str]:
     keys, depth, index, expect_key = [], 0, 0, False
     while index < len(text):
         char = text[index]
-        if char in "\"'`":  # skip a string literal whole
+        if char == "/" and text[index + 1:index + 2] in ("/", "*"):
+            # Skip a comment without losing our place: a parameter declared
+            # after one is still a parameter. Treating the comment as a value
+            # made event_type on get_funnel_audit read as missing when it isn't.
+            if text[index + 1] == "/":
+                index = text.find("\n", index)
+            else:
+                index = text.find("*/", index) + 1
+            if index < 1:
+                break
+        elif char in "\"'`":  # skip a string literal whole
             quote, index = char, index + 1
             while index < len(text) and text[index] != quote:
                 index += 2 if text[index] == "\\" else 1
