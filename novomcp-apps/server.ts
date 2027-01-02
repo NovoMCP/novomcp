@@ -735,7 +735,7 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     {
       title: "Search Literature",
       description:
-        "Peer-reviewed published drug discovery research across 14,398 curated papers (Pinecone semantic search). Returns papers with titles, abstracts, authors, and relevance scores. Covers ADMET research, target validation, and medicinal chemistry.",
+        "Find published journal articles and research papers on drug discovery topics. Works out of the box against PubMed (NCBI E-utilities) — no API key required — returning titles, authors, journal, year, DOI, and PubMed links. When a Pinecone index is configured (PINECONE_API_KEY), it searches a curated semantic index first and falls back to PubMed on any error. Covers ADMET research, target validation, medicinal chemistry, SAR studies, and clinical pharmacology. Use for literature review, prior art assessment, and evidence gathering. The `source` field in the response says which backend answered (pubmed | pinecone).",
       inputSchema: {
         query: z.string().describe("Search query"),
         top_k: z.number().int().min(1).max(20).default(10).describe("Number of papers to return"),
@@ -925,7 +925,7 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     {
       title: "Get Credit Usage",
       description:
-        "Check your NovoMCP account credit balance, usage statistics, and research value realized. Shows included credits, overage costs, and tier information with an interactive dashboard. 1 credit = $1.",
+        "Return usage information for the current org. Needs a managed backend (MANAGED_BACKEND_URL): a self-hosted engine has no metering, credits or billing. Use when users ask 'What's my usage?' or 'How many credits do I have left?'.",
       inputSchema: {
         type: z.enum(["summary", "detailed"]).optional().describe("Level of detail (default: summary)"),
       },

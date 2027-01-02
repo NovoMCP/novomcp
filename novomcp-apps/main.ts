@@ -613,15 +613,19 @@ export async function startStreamableHTTPServer(
 export async function startStdioServer(
   createServer: (apiKey?: string) => McpServer,
 ): Promise<void> {
-  await createServer().connect(new StdioServerTransport());
+  // There is no request to take a key from, and the engine refuses calls without
+  // one. A local engine accepts any value.
+  const apiKey = process.env.NOVOMCP_API_KEY || "local-dev";
+  await createServer(apiKey).connect(new StdioServerTransport());
 }
 
 async function main() {
-  console.log("Starting NovoMCP Apps server...\n");
-
   if (process.argv.includes("--stdio")) {
+    // stdout carries the protocol here, so every log line goes to stderr.
+    console.log = console.error;
     await startStdioServer(createServer);
   } else {
+    console.log("Starting NovoMCP Apps server...\n");
     await startStreamableHTTPServer(createServer);
   }
 }

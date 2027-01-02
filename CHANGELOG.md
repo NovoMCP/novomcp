@@ -21,6 +21,12 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   drug-like?".
 
 ### Fixed
+- The apps server works with `--stdio`. It sent the engine no key, so every tool
+  call was refused; it now sends `NOVOMCP_API_KEY`, or a placeholder that a local
+  engine accepts. Its logs go to stderr, so stdout holds only protocol messages.
+- `search_literature` in the apps server, and `get_credit_usage` in both the
+  engine and the apps server, now describe what a self-hosted engine does:
+  literature comes from PubMed by default, and there are no credits or billing.
 - The MCP apps server in `novomcp-apps/` starts again. Leftover code had kept
   `server.ts` from parsing since 1.1.0, and the pages its screens build from were
   missing. One script now generates them and builds every screen, and CI builds
