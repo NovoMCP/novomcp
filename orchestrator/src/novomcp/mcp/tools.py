@@ -734,7 +734,7 @@ MCP_TOOLS = {
     "get_credit_usage": {
         "name": "get_credit_usage",
         "title": "Get Credit Usage",
-        "description": "Return usage information for the current org — recent tool activity. Requires a configured usage backend; on a self-hosted engine with no metering it reports local activity only. Use when users ask 'What's my usage?' or 'Summarize my recent activity'.",
+        "description": "Return usage information for the current org. Needs a managed backend (MANAGED_BACKEND_URL): a self-hosted engine has no metering, credits or billing. Use when users ask 'What's my usage?' or 'How many credits do I have left?'.",
         "annotations": {
             "readOnlyHint": True,
             "destructiveHint": False
