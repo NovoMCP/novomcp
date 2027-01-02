@@ -5,6 +5,10 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 ## [Unreleased]
 
 ### Added
+- `compute_energy`, `optimize_geometry_nnp` and `run_conformer_search` in the
+  apps server accept the `engine` parameter (`ase`/`alchemi`, or
+  `crest`/`alchemi`), which the engine has and their descriptions refer to.
+  Without it the gateway's schema dropped the argument before it was sent.
 - `novomcp-apps/scripts/check_drift.py`, run by CI: compares every tool the
   apps server declares with the engine's catalog, in description and in
   parameters. 43 tools are already out of step and are recorded in
@@ -30,6 +34,18 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   drug-like?".
 
 ### Fixed
+- Eleven tool descriptions in the apps server contradicted the engine, so an
+  MCP client was told things that weren't so: `run_molecular_dynamics` said
+  short simulations return results directly when every run returns a job to
+  poll; `dock_molecules` described a confirmation step for single molecules
+  that don't need one, and quoted credit costs; `list_funnels` offered
+  credits consumed; `compute_energy` and `optimize_geometry_nnp` named
+  MACE-MP-0, while the published image serves MACE-MPA-0;
+  `save_funnel_stage` said to call it after each step, though tool calls are
+  logged server-side already; `parameterize_metal` omitted that it is an
+  async job. All eleven now carry the engine's own wording.
+- The drift check read a parameter declared after a comment as missing, so it
+  reported `event_type` on `get_funnel_audit` as absent when it is declared.
 - The molecule viewer and the results table said a molecule was clean when the
   engine had flagged it. They read only one of the two structural-alert shapes
   the engine returns; aspirin's Brenk alert showed as "PAINS ✓ Reactive ✓".

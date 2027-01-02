@@ -1364,11 +1364,14 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     {
       title: "Dock Molecules",
       description:
-        "Dock molecules against a protein target using AutoDock-GPU. Two-phase workflow: " +
-        "Phase 1 (no confirmation_token): returns cost estimate (10 base + 5 per molecule) and a confirmation token. Report the cost to the user in 1 short line, then re-invoke this tool with the confirmation_token in the same turn. " +
-        "Phase 2 (with confirmation_token): executes docking, returns binding affinities, poses, and contacts. " +
-        "3-10 seconds per molecule, max 100 molecules. Use after lead optimization to score binding affinity. " +
-        "Server-side credit enforcement (pre-flight check in execute()) hard-blocks overspend, so the two-phase flow is for cost transparency, not authorization.",
+        "Dock molecules against a protein target using AutoDock-GPU. " +
+        "Single-molecule (smiles_list with 1 entry): " +
+        "executes directly, no confirmation needed, returns docking results synchronously. " +
+        "Batch (2+ molecules): " +
+        "two-phase — first call returns cost estimate + confirmation_token; second call with token submits a batch job and returns job_id (poll get_job_status every 30s until completed). " +
+        "GPU COLD START: " +
+        "the first call after idle (>5 min) includes ~2-3 min GPU warm-up; subsequent calls within 5 min are fast. " +
+        "If called within a discovery funnel, target_discovery already triggered a background warmup — the GPU should be ready by Step 6.",
       inputSchema: z.object({
         smiles_list: z.array(z.string()).max(100).describe("SMILES strings to dock (max 100)"),
         protein_pdb_id: z.string().describe("PDB ID of target protein (e.g., '6OIM'). Use suggested_pdb_id from target_discovery."),
@@ -1440,11 +1443,22 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     {
       title: "Parameterize Metal Site",
       description:
-        "Two-phase metal parameterization via MCPB.py. " +
-        "Phase 1 (omit qm_log_content): extracts coordination fragment, generates Gaussian .com files, returns confirmation_token. User runs Gaussian externally. " +
-        "Phase 2 (qm_log_content OR qm_file_id + confirmation_token): processes .log → .frcmod, .prep, GROMACS .top/.gro. " +
-        "For large QM logs, use generate_upload_url first, then pass qm_file_id instead of inline content. " +
-        "Use audit_system first to identify the metal site. CPU-only, 1-2 min per phase.",
+        "ASYNC JOB: Two-phase metal parameterization via MCPB.py for metalloprotein MD simulation. " +
+        "Returns mcpb_ job_id immediately — poll get_job_status every 60s until completed. " +
+        "Phase 1 (no qm_log_content): " +
+        "extracts coordination fragment around the metal site, generates Gaussian/ORCA .com input files, returns a confirmation_token. " +
+        "The user runs Gaussian/ORCA on those .com files externally. Phase 2 (confirmation_token + QM logs): " +
+        "processes the QM output → extracts force constants (Seminario method) + RESP charges → produces AMBER .frcmod/.prep and GROMACS .top/.gro (registered as downloadable child files of the input log). " +
+        "**Two-log requirement (Gaussian):** the Hessian and the MK ESP charges come from two SEPARATE runs — run Phase 1's small_fc.com (freq → Hessian) and large_mk.com (Pop(MK) → ESP), then pass hessian_file_id + esp_file_id (upload each via generate_upload_url). " +
+        "A single combined log via qm_file_id/qm_log_content is accepted only for the rare case where one file holds both sections (e.g. " +
+        "a .fchk). " +
+        "**Workflow constraint:** the logs must come from running Gaussian on Phase 1's specific .com files — atom indexing must match. " +
+        "Pre-existing QM logs from custom cluster models will fail with atom-mapping errors. " +
+        "Always run Phase 1 first. Auto-process pattern: " +
+        "upload the Hessian log, then upload the ESP log with auto_process={tool:'parameterize_metal', args:{hessian_file_id:<id>, confirmation_token:<tok>}, inject_as:'esp_file_id'} to trigger Phase 2 on the second upload. " +
+        "Use audit_system first to identify the metal site and verify the resid before Phase 1. Limitation: " +
+        "processes one chain at a time — for multi-chain metals (bridging sites in oligomers), extract chains separately. " +
+        "CPU-only, Phase 1 ~1-2 min, Phase 2 ~2-5 min.",
       inputSchema: z.object({
         pdb_id: z.string().describe("PDB ID of the metalloprotein (e.g., '1CA2', '1E67')"),
         metal_resid: z.number().int().describe("Residue number of the metal to parameterize"),
@@ -1488,9 +1502,22 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
       title: "Run Molecular Dynamics",
       description:
         "Run GPU molecular dynamics simulation using GROMACS. " +
-        "Short simulations (≤10ns, ~20 min) poll and return results directly with " +
-        "RMSD convergence charts, equilibration analysis, and trajectory data. " +
-        "Long simulations (>10ns) return a job ID — use get_job_status to check progress.",
+        "Returns a job_id — use get_job_status to poll for results every 60s until completed. " +
+        "Estimated runtime is included in the response. Omit pdb_id for ligand-only. " +
+        "Results include RMSD, RMSF, radius of gyration. " +
+        "When a ligand is present and the system is soluble (not membrane), results ALSO include: " +
+        "MM-GBSA binding free energy (ΔG_bind) with per-residue decomposition, ligand RMSD, protein-ligand H-bond persistence (per bond, graded on the most persistent: " +
+        ">75% High Quality, <30% False Positive Risk), and pose clustering. " +
+        "MEMBRANE proteins (found in OPM) run in a POPC bilayer: " +
+        "~3x the atoms of a soluble system, so expect several hours for 10 ns; they skip MM-GBSA (GB has no membrane term) and add area per lipid and bilayer thickness. " +
+        "COVALENT ligands bonded to a cysteine run with the bond, from the crystal structure (a submitted SMILES isn't used); they skip MM-GBSA and add the bond length. " +
+        "LENGTH: use the length the user asks for. " +
+        "If it is shorter than the intent's standard (pose_stability ≥10 ns, mm_gbsa ≥50 ns), run it anyway and say the result is preliminary; do not lengthen a run without asking. " +
+        "Quote the runtime estimate this call returns rather than a typical figure. REFUSALS: " +
+        "unsupported systems (covalent ligands built from several residues or bonded to anything but a cysteine, heme, Fe-S, catalytic metals, modified residues) are refused at submission with a reason. " +
+        "Before suggesting another PDB ID as an alternative, check it with audit_system (about a second) so you only suggest structures that will run. " +
+        "HOSTED SERVICE ONLY: " +
+        "the first call after idle (>5 min) can add ~2-3 min of GPU warm-up; a local install has none.",
       inputSchema: {
         smiles: z.string().describe("SMILES of the ligand molecule"),
         pdb_id: z.string().optional().describe("PDB ID for protein-ligand simulation (omit for ligand-only)"),
@@ -2032,7 +2059,10 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     "predict_solubility",
     {
       title: "Predict Solubility",
-      description: "Predict aqueous solubility (LogS) at 25°C using chemprop. Returns logS value, solubility in mg/mL, category (soluble/sparingly/insoluble), and confidence.",
+      description: "Predict aqueous solubility as LogS (log10 mol/L) with optional temperature dependence. " +
+        "Returns LogS value, solubility in mg/mL, and a category (highly_soluble, soluble, slightly_soluble, insoluble). " +
+        "Essential for formulation development and oral bioavailability assessment. " +
+        "Default temperature is 25C (298.15K).",
       inputSchema: z.object({
         smiles: z.string().describe("SMILES string of the molecule"),
         temperature_k: z.number().optional().describe("Temperature in Kelvin (default 298.15)"),
@@ -2057,7 +2087,9 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     "predict_bde",
     {
       title: "Predict Bond Dissociation Energy",
-      description: "Predict bond dissociation energies (kcal/mol) using ALFABET. Identifies metabolic soft spots — bonds with BDE < 85 kcal/mol are susceptible to CYP-mediated oxidation. Returns all bonds with energies and the weakest bond.",
+      description: "Predict homolytic bond dissociation energies (BDE) in kcal/mol for all C-H bonds in a molecule using the alfabet model. " +
+        "Identifies the weakest bond — useful for predicting metabolic soft spots, radical reactivity, and oxidative stability. " +
+        "Lower BDE = more susceptible to hydrogen abstraction by CYP enzymes.",
       inputSchema: z.object({
         smiles: z.string().describe("SMILES string of the molecule"),
       }),
@@ -2308,12 +2340,24 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     "run_conformer_search",
     {
       title: "Conformer Search (CREST)",
-      description: "ASYNC JOB: Generate conformer ensemble using CREST (GFN2-xTB). Returns a job_id immediately — poll with get_job_status every 60s. Takes 5-15 minutes. Returns ranked conformers with Boltzmann populations and relative energies.",
+      description: "Generate a conformer ensemble for a molecule using CREST (GFN2-xTB) or RDKit ETKDG. " +
+        "Returns ranked conformers with Boltzmann populations and relative energies. " +
+        "Essential before docking — ensures you dock the bioactive conformer, not just the lowest-energy one. " +
+        "IMPORTANT ASYNC BEHAVIOR: This returns a job_id immediately. CREST takes 5-15 minutes. " +
+        "You MUST tell the user the estimated time and ask them to say 'check job [job_id]' when ready. " +
+        "Do NOT auto-poll in a loop — you will hit tool call limits. " +
+        "Poll at most 2-3 times per conversation turn. " +
+        "Progress stays at 10% during computation — this is NORMAL, not a stall. " +
+        "Never report it as stuck or broken while status is 'running'.",
       inputSchema: z.object({
         smiles: z.string().describe("SMILES string of the molecule"),
         max_conformers: z.number().int().min(1).max(100).default(20).describe("Maximum number of conformers to return"),
         energy_window: z.number().default(6.0).describe("Energy window in kcal/mol"),
         quick: z.boolean().default(false).describe("Use quick mode (faster, less thorough)"),
+        engine: z.enum(["crest", "alchemi"]).default("crest").describe(
+          "Search engine. 'crest' (default) = CREST/GFN2-xTB metadynamics sampling. 'alchemi' = " +
+          "ETKDG generation + NVIDIA ALCHEMI Toolkit batched MACE-MPA-0 relaxation on GPU. " +
+          "Falls back to CREST when a GPU/toolkit isn't wired."),
       }),
       _meta: { ui: { resourceUri: UI_RESOURCES.conformerSearch } },
     },
@@ -2390,10 +2434,19 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     "compute_energy",
     {
       title: "Compute Energy (Neural Potential)",
-      description: "Compute molecular energy using neural network potentials. ~100x faster than xTB. Models: ANI-2x (organic molecules), MACE-MP-0 (universal). Returns energy in eV and kcal/mol plus atomic forces.",
+      description: "Compute molecular energy and atomic forces using neural network potentials. ~100x faster than xTB. " +
+        "Models: ANI-2x (organic molecules: " +
+        "H/C/N/O/F/S/Cl, most drug-like compounds), MACE-MPA-0 (universal, all elements). " +
+        "Use 'auto' to select the best model automatically. " +
+        "Returns energy in eV and kcal/mol, plus max/RMS force magnitudes. " +
+        "Useful for fast conformer ranking, strain estimation, and batch energetics screening.",
       inputSchema: z.object({
         smiles: z.string().describe("SMILES string of the molecule"),
         method: z.enum(["auto", "ani2x", "mace"]).default("auto").describe("Neural potential model"),
+        engine: z.enum(["ase", "alchemi"]).default("ase").describe(
+          "Execution engine. 'ase' (default) evaluates via ANI-2x/MACE. 'alchemi' = NVIDIA " +
+          "ALCHEMI Toolkit MACE-MPA-0 forward pass on GPU (batched-capable). Falls back to " +
+          "ASE when a GPU/toolkit isn't wired."),
       }),
       _meta: { ui: { resourceUri: UI_RESOURCES.nnpResults } },
     },
@@ -2416,13 +2469,25 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     "optimize_geometry_nnp",
     {
       title: "Geometry Optimization (Neural Potential)",
-      description: "Atomic geometry refinement via neural network potentials (ANI-2x organic / MACE-MP-0 universal) with ASE BFGS. For structure relaxation of atomic coordinates — not property-directed compound optimization (see lead_optimization or optimize_molecule for that). ~100x faster than xTB. Returns relaxed XYZ, final energy, convergence status. Neutral molecules only — charged species must use run_qm_calculation.",
+      description: "Atomic geometry refinement via neural network potentials. " +
+        "For structure relaxation of atomic coordinates — not property-directed compound optimization (see lead_optimization or optimize_molecule for that). " +
+        "1–2 orders of magnitude faster than xTB geometry optimization (system-dependent). Models: " +
+        "ANI-2x (organic, H/C/N/O/F/S/Cl), MACE-MPA-0 (universal). " +
+        "Execution engine is selectable via `engine`: " +
+        "`ase` (ASE BFGS optimizer, default) or `alchemi` (routes to the NVIDIA ALCHEMI Toolkit's GPU-batched relaxation dynamics — the same MACE-MPA-0 potential, executed on ALCHEMI's batched CUDA kernels — when novomcp-nnp is built with that backend). " +
+        "Returns relaxed XYZ, final energy, convergence status, step count. LIMITATION: " +
+        "neutral molecules only — charged species (charge≠0) and open-shell (uhf≠0) must use run_qm_calculation instead (xTB supports charge/spin, NNPs do not).",
       inputSchema: z.object({
         smiles: z.string().describe("SMILES string of the molecule"),
         method: z.enum(["auto", "ani2x", "mace"]).default("auto").describe("Neural potential model"),
         fmax: z.number().default(0.05).describe("Force convergence threshold in eV/Å"),
         charge: z.number().int().default(0).describe("Molecular charge. NNPs are neutral-only — must be 0; a non-zero charge is rejected (use run_qm_calculation for charged species)."),
         uhf: z.number().int().default(0).describe("Unpaired electrons (open-shell). NNPs are closed-shell only — must be 0; non-zero is rejected (use run_qm_calculation for radicals)."),
+        engine: z.enum(["ase", "alchemi"]).default("ase").describe(
+          "Execution engine (orthogonal to `method`). 'ase' = ASE BFGS optimizer (default). " +
+          "'alchemi' = NVIDIA ALCHEMI Toolkit GPU-batched relaxation dynamics; runs the same " +
+          "`method` potential on ALCHEMI's batched CUDA kernels. Falls back to ASE when a " +
+          "GPU/toolkit isn't wired."),
       }),
       _meta: { ui: { resourceUri: UI_RESOURCES.nnpResults } },
     },
@@ -2635,7 +2700,14 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     "save_funnel_stage",
     {
       title: "Save Funnel Stage",
-      description: "Log a discovery funnel stage with full audit trail for GxP reproducibility. Call after each pipeline step.",
+      description: "Record a HUMAN-REVIEWED checkpoint decision in the discovery funnel. " +
+        "**You do NOT need to call this to log tool calls — every tool call is already auto-logged server-side as an 'exploration' event under the session funnel_id. " +
+        "NEVER ask the user whether to log; logging is automatic and client-agnostic.** Call save_funnel_stage ONLY to capture the user's explicit decision/approval at a reviewed checkpoint in an interactive funnel (pass human_reviewed: " +
+        "true with human_decision + human_prompt) — that human context is the one thing the auto-log cannot capture. " +
+        "For checkpoint events inside the canonical 11-stage funnel, pass `funnel_stage` (1-11). " +
+        "Do NOT pass `stage_index` — it is a monotonic event counter the server auto-assigns per funnel_id. " +
+        "stage_name defaults to the tool name. " +
+        "See docs/AGENTMODE-ARCHITECTURE.md §1 for the canonical stage table.",
       inputSchema: z.object({
         funnel_id: z.string().describe("Unique funnel identifier (e.g., funnel_glioblastoma_20260330)"),
         stage_index: z.number().int().optional().describe("Monotonic event counter per funnel_id. Server auto-assigns if omitted (recommended)."),
@@ -2688,7 +2760,9 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     "get_funnel_audit",
     {
       title: "Get Funnel Audit Log",
-      description: "Retrieve funnel audit log for peer review — every decision, tool call, and human input. Use event_type='checkpoint' for the clean peer-review view that excludes ad-hoc exploration tool calls.",
+      description: "Retrieve the reproducibility log for a discovery funnel run. " +
+        "Shows every event (checkpoints + exploration tool calls) with tool arguments, result summaries, AI recommendations, human decisions, molecule counts, filtering details, and compute costs. " +
+        "Filter by event_type='checkpoint' for a clean peer-review view that excludes ad-hoc exploration.",
       inputSchema: z.object({
         funnel_id: z.string().describe("Funnel ID to retrieve (e.g., funnel_glioblastoma_20260330)"),
         // Adding this field here is the actual unlock for the event_type filter.
@@ -2726,10 +2800,9 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     {
       title: "List Discovery Funnels",
       description:
-        "List recent discovery funnel runs with metadata — disease, target gene, outcome, " +
-        "stage count, credits consumed, best affinity. Use to find a funnel_id before calling " +
-        "get_funnel_audit. Call when the user asks about recent funnels, past runs, or wants " +
-        "to resume a previous pipeline.",
+        "List recent discovery funnel runs with metadata — disease, target gene, outcome, stage count, best affinity. " +
+        "Use this to find a funnel_id before calling get_funnel_audit. " +
+        "Returns the most recent funnels for the current org, enriched with terminal summary data when available.",
       inputSchema: {
         limit: z.number().int().min(1).max(50).default(15).describe("Max funnels to return"),
         target_gene: z.string().optional().describe("Filter by target gene (e.g., 'EGFR')"),

@@ -11,19 +11,6 @@
     ],
     "wording": "d2d46e9bc1e8"
   },
-  "compute_energy": {
-    "problems": [
-      "description",
-      "missing parameters: engine"
-    ],
-    "wording": "4e6b1ed8da4d"
-  },
-  "dock_molecules": {
-    "problems": [
-      "description"
-    ],
-    "wording": "a6126674fbcd"
-  },
   "dock_with_strain": {
     "problems": [
       "description"
@@ -47,13 +34,6 @@
       "parameters the engine doesn't declare: type"
     ],
     "wording": "0dbe64eb2a29"
-  },
-  "get_funnel_audit": {
-    "problems": [
-      "description",
-      "missing parameters: event_type"
-    ],
-    "wording": "97104bedd8ca"
   },
   "get_job_status": {
     "problems": [
@@ -80,12 +60,6 @@
     ],
     "wording": "645a349486c8"
   },
-  "list_funnels": {
-    "problems": [
-      "description"
-    ],
-    "wording": "180c0ca1d3f0"
-  },
   "list_jobs": {
     "problems": [
       "description"
@@ -98,30 +72,11 @@
     ],
     "wording": "cd8aec704e52"
   },
-  "optimize_geometry_nnp": {
-    "problems": [
-      "description",
-      "missing parameters: engine"
-    ],
-    "wording": "aeaaba9b4717"
-  },
   "optimize_molecule": {
     "problems": [
       "description"
     ],
     "wording": "ef3deec368cb"
-  },
-  "parameterize_metal": {
-    "problems": [
-      "description"
-    ],
-    "wording": "04e61fd4f12c"
-  },
-  "predict_bde": {
-    "problems": [
-      "description"
-    ],
-    "wording": "47dff36adc9a"
   },
   "predict_frontier_orbitals": {
     "problems": [
@@ -147,12 +102,6 @@
     ],
     "wording": "89f49eb4d169"
   },
-  "predict_solubility": {
-    "problems": [
-      "description"
-    ],
-    "wording": "d85ea3df9f8e"
-  },
   "predict_structure": {
     "problems": [
       "description"
@@ -172,24 +121,11 @@
     ],
     "wording": "037a198a0781"
   },
-  "run_conformer_search": {
-    "problems": [
-      "description",
-      "missing parameters: engine"
-    ],
-    "wording": "b0ec6b1497bc"
-  },
   "run_excited_states": {
     "problems": [
       "description"
     ],
     "wording": "d49685424cbb"
-  },
-  "run_molecular_dynamics": {
-    "problems": [
-      "description"
-    ],
-    "wording": "83e0250fa80b"
   },
   "run_qm_calculation": {
     "problems": [
@@ -209,12 +145,6 @@
       "missing parameters: perturbation_changed_top3, perturbation_channel_active, perturbation_channel_coverage"
     ],
     "wording": "0e2f09017c84"
-  },
-  "save_funnel_stage": {
-    "problems": [
-      "description"
-    ],
-    "wording": "63d706be355c"
   },
   "search_biorxiv": {
     "problems": [
