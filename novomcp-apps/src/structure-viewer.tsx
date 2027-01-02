@@ -294,6 +294,7 @@ function Viewer3D({
   pdbData,
   pdbUrl,
   pdbId,
+  hasConfidence,
   height,
   jobId,
   status,
@@ -304,6 +305,8 @@ function Viewer3D({
   pdbData?: string;
   pdbUrl?: string;
   pdbId?: string;
+  /** The structure carries per-residue pLDDT, so B-factor reads as confidence. */
+  hasConfidence?: boolean;
   height: number;
   jobId?: string;
   status?: string;
@@ -659,7 +662,10 @@ function Viewer3D({
         }}
       >
         {[
-          { key: "bfactor", label: "Confidence" },
+          // NGL colours by the PDB B-factor column either way. In a predicted
+          // structure that column holds pLDDT, so "Confidence" is right; in an
+          // experimental one it is atomic displacement, which is not confidence.
+          { key: "bfactor", label: hasConfidence ? "Confidence" : "B-factor" },
           { key: "chainid", label: "Chain" },
           { key: "residueindex", label: "Position" },
           { key: "sstruc", label: "Secondary" },
@@ -765,6 +771,7 @@ export default function StructureViewer({
 
       {/* 3D Viewer */}
       <Viewer3D
+        hasConfidence={!!confidence_scores?.length}
         pdbData={pdb_data}
         pdbUrl={pdb_url}
         pdbId={pdb_id}
