@@ -2,7 +2,8 @@
 the engine moved under ``src/novomcp/``.
 
 Installed environments get the ``novomcp`` console command instead
-(see pyproject ``[project.scripts]``); both resolve to ``novomcp.main_https:main``.
+(see pyproject ``[project.scripts]``), which adds ``novomcp doctor``. Both start the
+engine through ``novomcp.main_https:main``.
 """
 import os
 import sys

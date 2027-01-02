@@ -103,7 +103,7 @@ pip install -e .
 python main_https.py      # or: novomcp
 ```
 
-When the engine is up it prints **NovoMCP … is ready**, its addresses, and a command that profiles aspirin. If you see that message, the install worked. For the full start-up log, set `LOG_LEVEL=DEBUG`.
+When the engine is up it prints **NovoMCP … is ready**, its addresses, and a command that profiles aspirin. If you see that message, the install worked. To check the rest, run `novomcp doctor` in a second terminal (see [Troubleshooting](troubleshooting.md)). For the full start-up log, set `LOG_LEVEL=DEBUG`.
 
 The engine boots with:
 
