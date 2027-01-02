@@ -21,6 +21,17 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   drug-like?".
 
 ### Fixed
+- The molecule viewer and the results table said a molecule was clean when the
+  engine had flagged it. They read only one of the two structural-alert shapes
+  the engine returns; aspirin's Brenk alert showed as "PAINS ✓ Reactive ✓".
+- A screen whose tool call failed fell back to its own defaults and showed a
+  state that never happened: with no metering configured, the credit screen
+  showed a free trial with no credits left and told the user to upgrade. Screens
+  now show what went wrong.
+- A tool whose backing service isn't configured no longer reports a transient
+  error and suggests retrying.
+- The structure viewer showed a pLDDT confidence legend for experimental
+  structures, which carry no pLDDT.
 - The apps server works with `--stdio`. It sent the engine no key, so every tool
   call was refused; it now sends `NOVOMCP_API_KEY`, or a placeholder that a local
   engine accepts. Its logs go to stderr, so stdout holds only protocol messages.

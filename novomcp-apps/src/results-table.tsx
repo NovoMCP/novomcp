@@ -21,6 +21,7 @@
  * specific molecule.
  */
 
+import { readAlerts } from "./structural-alerts.ts";
 import { useState } from "react";
 import type { ViewProps } from "./create-app.tsx";
 import { useViewData } from "./use-view-data.ts";
@@ -147,14 +148,9 @@ function normalize(row: MoleculeRow): NormalizedRow {
   const alerts = row.data?.structural_alerts ?? row.structural_alerts ?? {};
   const topLevel = row as Record<string, unknown>;
 
-  const alertCount =
-    (alerts.structural_alert_count as number | undefined) ??
-    ((alerts.pains_count as number | undefined) ?? 0);
-  const hasAlerts =
-    alerts.has_structural_alerts === true ||
-    alerts.has_pains === true ||
-    alerts.has_reactive_groups === true ||
-    alertCount > 0;
+  const summary = readAlerts(alerts);
+  const alertCount = summary?.count ?? 0;
+  const hasAlerts = summary ? !summary.clean : false;
 
   return {
     smiles: row.smiles ?? "",
