@@ -507,7 +507,7 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
     {
       title: "Get Molecule Profile",
       description:
-        "Full molecular profile with ADMET predictions and regulatory compliance. This is the PRIMARY tool for profiling any molecule. Always returns complete data including ADMET — no follow-up tools needed.",
+        "Full molecular profile — the PRIMARY tool for profiling any molecule. Use it for overall questions about one molecule: is it drug-like, does it follow Lipinski's rule of five, does it look like a reasonable drug candidate. Always returns live RDKit physicochemical properties (MW, logP, TPSA, HBD/HBA, rotatable bonds, aromatic rings, QED, Lipinski pass) and RDKit-based structural alerts (PAINS, Brenk). ADMET predictions are attached when the optional ADMET service is configured; otherwise that block comes back null with an availability flag — never an error.",
       inputSchema: {
         smiles: z.string().describe("SMILES string representing the molecular structure"),
       },
@@ -518,7 +518,6 @@ Why this matters: a user may run parallel conversations (e.g. cancer in one chat
         properties: z.record(z.string(), z.unknown()).nullish(),
         admet: z.record(z.string(), z.unknown()).nullish(),
         admet_available: z.boolean().optional(),
-        compliance: z.record(z.string(), z.unknown()).nullish(),
         structural_alerts: z.record(z.string(), z.unknown()).nullish(),
         note: z.string().optional(),
       }).passthrough(),
