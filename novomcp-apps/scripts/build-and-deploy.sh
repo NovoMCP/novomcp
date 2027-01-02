@@ -34,17 +34,7 @@ mkdir -p dist/apps
 # Build each app
 APPS=("molecule-viewer" "admet-dashboard" "research-explorer" "structure-viewer" "credit-usage" "docking-viewer" "lead-comparison")
 
-for APP in "${APPS[@]}"; do
-    echo ""
-    echo "Building $APP..."
-    INPUT="html/${APP}.html" npx vite build
-
-    # The output preserves the html/ path structure
-    mv "dist/html/${APP}.html" "dist/apps/${APP}.html"
-done
-
-# Clean up empty html directory
-rmdir dist/html 2>/dev/null || true
+node scripts/build-apps.mjs "${APPS[@]}"
 
 echo ""
 echo "=========================================="

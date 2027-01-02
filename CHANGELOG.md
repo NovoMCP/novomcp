@@ -21,6 +21,10 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
   drug-like?".
 
 ### Fixed
+- The MCP apps server in `novomcp-apps/` starts again. Leftover code had kept
+  `server.ts` from parsing since 1.1.0, and the pages its screens build from were
+  missing. One script now generates them and builds every screen, and CI builds
+  the app and runs it against the engine.
 - `.env.example` named 8026 for `OPENFOLD3_URL` and said the image collides with
   `addie-models` on 8025. Since 2.1.0 the service listens on 8024, which
   `gromacs-md` already uses, and its page publishes it as `-p 8027:8024`. The

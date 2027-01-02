@@ -1,0 +1,53 @@
+# PR gate for the MCP apps server: type-check, build every screen, then start it
+# against a real engine and use it as an MCP client would. Path-filtered: only
+# runs when novomcp-apps/ changes.
+name: apps-check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'novomcp-apps/**'
+      - '.github/workflows/apps-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: novomcp-apps/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: orchestrator/requirements.txt
+      - name: Install
+        run: |
+          npm ci --prefix novomcp-apps &
+          npm_pid=$!
+          pip install -r orchestrator/requirements.txt
+          wait $npm_pid
+      - name: Type-check and build
+        working-directory: novomcp-apps
+        run: npm run build
+      - name: Start the engine
+        working-directory: orchestrator
+        run: |
+          python main_https.py > /tmp/engine.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8018/health > /dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/engine.log
+          exit 1
+      - name: Use the apps server as an MCP client
+        working-directory: novomcp-apps
+        run: npm run smoke
