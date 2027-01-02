@@ -11,6 +11,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "novomcp"
 description = "NovoMCP — the open computational chemistry engine (MCP + REST server)."
+# The page people see on PyPI. Links in it must be absolute.
+readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0 AND BUSL-1.1"
 # Copies of the repo-root files: a build can only include files under this
@@ -32,6 +34,8 @@ novomcp = "novomcp.main_https:main"
 Homepage = "https://novomcp.com"
 Repository = "https://github.com/NovoMCP/novomcp"
 Documentation = "https://docs.novomcp.com/"
+Issues = "https://github.com/NovoMCP/novomcp/issues"
+Changelog = "https://docs.novomcp.com/changelog/"
 
 [tool.setuptools.dynamic]
 version = { attr = "novomcp.version.__version__" }
