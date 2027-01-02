@@ -19,7 +19,7 @@ reachable at `http://localhost:8018/`.
 Start the engine in one terminal:
 
 ```bash
-uvx novomcp
+uvx --python 3.12 novomcp
 # or: docker run --rm -p 8018:8018 ghcr.io/novomcp/novomcp:latest
 ```
 
