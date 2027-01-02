@@ -20,16 +20,16 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 - The engine says when it is ready, with its addresses and a first command to try. If its port is taken, it says what to do.
 
 ### Changed
+- `run_qm_calculation` in the apps server now declares its parameter under
+  the engine's canonical name, `calculation`, instead of `calculation_type`.
+  The engine accepts either, so behaviour is unchanged. Found by the new
+  drift check on its first run.
 - The start-up log no longer lists every route and every service that isn't connected. Set `LOG_LEVEL=DEBUG` to see them.
 - The description of `get_molecule_profile` now says when to use it, so semantic
   tool search finds it more often for general questions such as "is this
   drug-like?".
 
 ### Fixed
-- `run_qm_calculation` in the apps server declared its parameter as
-  `calculation_type`, while the engine reads `calculation`. Asking for a
-  single-point energy silently ran a geometry optimization instead, the
-  engine's default. Found by the new drift check on its first run.
 - The molecule viewer and the results table said a molecule was clean when the
   engine had flagged it. They read only one of the two structural-alert shapes
   the engine returns; aspirin's Brenk alert showed as "PAINS ✓ Reactive ✓".
