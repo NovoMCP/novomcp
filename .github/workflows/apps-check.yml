@@ -38,6 +38,9 @@ jobs:
       - name: Type-check and build
         working-directory: novomcp-apps
         run: npm run build
+      - name: Unit tests
+        working-directory: novomcp-apps
+        run: npm test
       - name: Start the engine
         working-directory: orchestrator
         run: |

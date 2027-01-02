@@ -10,6 +10,7 @@
     "html": "node scripts/build-apps.mjs --html-only",
     "build:all": "tsc --noEmit && npm run build:apps",
     "build": "npm run build:all && tsc -p tsconfig.server.json",
+    "test": "node --import tsx --test src/__tests__/*.test.ts",
     "smoke": "node scripts/smoke.mjs",
     "watch": "npm run html && cross-env INPUT=html/molecule-viewer.html vite build --watch",
     "serve": "npx tsx main.ts",

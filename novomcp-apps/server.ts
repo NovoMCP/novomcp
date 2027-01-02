@@ -259,12 +259,21 @@ function createBackendCaller(apiKey: string, clientTag: string = "") {
 
         // Classify by HTTP status for meaningful error codes
         let code = "UPSTREAM_ERROR";
+        let notConfigured = false;
         if (response.status === 400) code = "VALIDATION_ERROR";
         else if (response.status === 401 || response.status === 403) code = "AUTH_ERROR";
         else if (response.status === 402) code = "CREDIT_REQUIRED";
         else if (response.status === 404) code = "TOOL_NOT_FOUND";
         else if (response.status === 429) code = "RATE_LIMITED";
         else if (response.status >= 500) code = "UPSTREAM_5XX";
+        // The engine answers 503 for a tool whose backing service isn't set up.
+        // Retrying can never help, so don't let it be reported as transient.
+        try {
+          notConfigured = JSON.parse(errorText)?.detail?.error === "service_not_configured";
+        } catch {
+          notConfigured = false;
+        }
+        if (notConfigured) code = "SERVICE_NOT_CONFIGURED";
 
         console.error(`[${correlationId}] ${toolName} failed: HTTP ${response.status} code=${code} detail="${safeDetail}"`);
 
@@ -330,6 +339,8 @@ export function formatToolError(e: unknown) {
         ? `The ${e.toolName} tool hit a rate limit from its upstream API. Please wait 60 seconds and retry.`
         : e.code === "UPSTREAM_5XX"
         ? `The ${e.toolName} tool's upstream API returned a server error (HTTP ${e.upstreamStatus}). This is usually transient — try again.`
+        : e.code === "SERVICE_NOT_CONFIGURED"
+        ? `The ${e.toolName} tool needs a service that isn't configured on this engine. See docs/tool-availability.md.`
         : e.code === "CREDIT_REQUIRED"
         ? `The ${e.toolName} tool requires additional credits. Check your account balance.`
         : e.code === "AUTH_ERROR"

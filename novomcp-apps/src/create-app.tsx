@@ -9,6 +9,8 @@ import { useApp, useHostStyles } from "@modelcontextprotocol/ext-apps/react";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { StrictMode, useState, useCallback, useEffect, ComponentType } from "react";
 import { createRoot } from "react-dom/client";
+
+import { ToolError, readToolError } from "./tool-error.tsx";
 import "./global.css";
 
 // =============================================================================
@@ -115,6 +117,13 @@ function createMcpAppWrapper<TToolInput>(
           <span>Connecting to NovoMCP...</span>
         </div>
       );
+    }
+
+    // A failed call carries no data. Without this each viewer falls back to its
+    // own defaults and shows a state the user was never in.
+    const toolError = readToolError(toolResult);
+    if (toolError) {
+      return <ToolError error={toolError} />;
     }
 
     return (

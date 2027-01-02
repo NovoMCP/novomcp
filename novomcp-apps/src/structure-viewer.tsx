@@ -755,10 +755,13 @@ export default function StructureViewer({
         </div>
       </div>
 
-      {/* Confidence Legend */}
-      <div style={{ marginBottom: 16 }}>
-        <ConfidenceLegend />
-      </div>
+      {/* Confidence legend, for a predicted structure. An experimental one
+          carries no pLDDT, and colouring by B-factor there means something else. */}
+      {confidence_scores?.length ? (
+        <div style={{ marginBottom: 16 }}>
+          <ConfidenceLegend />
+        </div>
+      ) : null}
 
       {/* 3D Viewer */}
       <Viewer3D

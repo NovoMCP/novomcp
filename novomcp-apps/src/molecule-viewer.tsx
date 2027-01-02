@@ -4,6 +4,7 @@
  * Interactive 3D molecule visualization with ADMET radar chart.
  * Uses NGL Viewer for 3D rendering and Chart.js for ADMET visualization.
  */
+import { readAlerts, type StructuralAlerts } from "./structural-alerts.ts";
 import { useState, useEffect, useRef } from "react";
 import type { ViewProps } from "./create-app.tsx";
 
@@ -48,12 +49,7 @@ interface MoleculeToolInput {
     hba?: number;
     rotatable_bonds?: number;
   };
-  structural_alerts?: {
-    has_pains?: boolean;
-    pains_count?: number;
-    has_reactive_groups?: boolean;
-    has_structural_alerts?: boolean;
-  };
+  structural_alerts?: StructuralAlerts;
   height?: number;
 }
 
@@ -225,7 +221,8 @@ function PropertiesPanel({ properties, structuralAlerts }: {
   properties?: MoleculeToolInput["properties"];
   structuralAlerts?: MoleculeToolInput["structural_alerts"];
 }) {
-  if (!properties && !structuralAlerts) return null;
+  const alerts = readAlerts(structuralAlerts);
+  if (!properties && !alerts) return null;
 
   const propItems = [
     { label: "MW", value: properties?.molecular_weight?.toFixed(2), unit: "g/mol" },
@@ -257,18 +254,21 @@ function PropertiesPanel({ properties, structuralAlerts }: {
       )}
 
       {/* Structural Alerts */}
-      {structuralAlerts && (
+      {alerts && (
         <div>
           <div style={{ fontSize: 10, color: "var(--text-muted)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.05em" }}>
             Structural Alerts
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            <span className={`badge ${!structuralAlerts.has_pains ? "success" : "danger"}`}>
-              PAINS {!structuralAlerts.has_pains ? "✓" : `✗ (${structuralAlerts.pains_count})`}
-            </span>
-            <span className={`badge ${!structuralAlerts.has_reactive_groups ? "success" : "warning"}`}>
-              Reactive {!structuralAlerts.has_reactive_groups ? "✓" : "✗"}
-            </span>
+            {alerts.error ? (
+              <span className="badge">Screen failed</span>
+            ) : alerts.clean ? (
+              <span className="badge success">None found ✓</span>
+            ) : (
+              <span className="badge warning" title={alerts.catalogs.join(", ")}>
+                {alerts.count || "Some"} flagged{alerts.catalogs.length ? ` · ${alerts.catalogs.join(", ")}` : ""}
+              </span>
+            )}
           </div>
         </div>
       )}
