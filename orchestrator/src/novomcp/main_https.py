@@ -64,7 +64,6 @@ from fastapi import FastAPI, HTTPException, Depends, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-import uvicorn
 
 # Import AI modules
 # Optional extension module. Provide a no-op if not on the import path.
@@ -75,6 +74,7 @@ except ImportError:
         return None
 from novomcp.service_config import get_service_config
 from novomcp.config import settings
+from novomcp.startup import serve
 from novomcp.version import __version__ as _engine_version
 from novomcp.mcp.tools import MCP_TOOLS as _MCP_TOOLS
 
@@ -550,22 +550,16 @@ async def lifespan(app: FastAPI):
     # @app.on_event("startup") handler, which FastAPI has deprecated in favor
     # of lifespan).
     routes = [route.path for route in app.routes if hasattr(route, "path")]
-    logger.info("=" * 60)
-    logger.info("NovoMCP Service Started")
-    logger.info(f"Registered {len(routes)} routes:")
-    mcp_routes = [r for r in routes if "/mcp" in r]
-    if mcp_routes:
-        logger.info(f"NovoMCP routes registered ({len(mcp_routes)} routes):")
-        for route in sorted(mcp_routes):
-            logger.info(f"  - {route}")
-    logger.info("Service configurations loaded:")
+    # Details for debugging (LOG_LEVEL=DEBUG). What a user needs to know is printed
+    # by novomcp.startup once the port is open.
+    logger.debug("Registered %d routes: %s", len(routes), ", ".join(sorted(routes)))
     for service_name in ["addie-models", "chem-props", "molecule-index", "lead-optimization", "autodock-gpu", "gromacs-md"]:
         config = service_config_manager.get_service_config(service_name)
         if config and config.get("url"):
             logger.info(f"  {service_name}: {config['url']} (API Key: {'Present' if config.get('api_key') else 'Missing'})")
         else:
-            logger.warning(f"  {service_name}: NOT CONFIGURED")
-    logger.info("=" * 60)
+            # Not a problem: services are optional, and most installs have none.
+            logger.debug(f"  {service_name}: not configured")
 
     yield
 
@@ -1510,7 +1504,7 @@ def main():
     Same as ``python main_https.py``; registered as the ``novomcp`` command so a
     pip install exposes a one-word launcher. Honors PORT and LOG_LEVEL env vars.
     """
-    uvicorn.run(
+    serve(
         app,
         # Local mode asks for no credentials, so the default is loopback-only:
         # nothing on the LAN can reach the engine unless you say so. Containers
