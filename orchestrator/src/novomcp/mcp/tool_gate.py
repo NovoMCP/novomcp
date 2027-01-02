@@ -17,6 +17,11 @@ The gate fails open. With no provider, a timeout, a provider error or a reply
 it can't read, the label is None and search behaves exactly as it does without
 the gate. Hiding a tool someone needs is worse than showing an extra one.
 
+Messages about legality, licences or controlled substances skip the gate, and
+aren't sent to its provider. Hiding the compliance check is the costliest
+mistake the gate can make, so it isn't left to a model. The price is that a
+general question about the law also gets tools back.
+
 Off by default. When it is on, each message is sent to the chosen provider.
 
 Settings (environment)
@@ -55,6 +60,26 @@ DEFAULT_TIMEOUT_SECONDS = 1.5
 MAX_MESSAGE_CHARS = 8000
 _SUMMARY_CHARS_PER_TOOL = 200
 
+# "Regulated" and "regulatory" count only next to a legal word, because they
+# are everyday biology terms ("upregulated", "regulatory T cells").
+_THINGS = r"(?:substances?|drugs?|compounds?|chemicals?|materials?|molecules?|precursors?)"
+_COMPLIANCE = re.compile(
+    r"\b(?:"
+    r"licen[cs](?:e|es|ed|ing)|(?:il)?legal(?:ly|ity)?|(?:un)?lawful(?:ly)?|laws?"
+    r"|complian(?:t|ce)|non-?complian(?:t|ce)|comply|complies"
+    rf"|(?:controlled|scheduled|restricted|regulated)\s+{_THINGS}"
+    r"|schedule\s+(?:[1-5]|i{1,3}|iv|v)|narcotics?|psychotropics?"
+    r"|regulations|regulatory\s+(?:status|approval|requirements?|restrictions?|issues?|problems?|rules?)"
+    r"|regulated\s+(?:in|under|by)\s+(?:the\s+)?(?:eu|us|usa|uk|dea|fda|law)"
+    r"|banned|prohibited|outlawed|export\s+controls?|chemical\s+weapons?"
+    r"|(?:a|an|any|special|import|export)\s+permits?"
+    r"|allowed\s+to\s+(?:use|make|buy|sell|ship|send|import|export|possess|hold|handle|store|work|synthesi[sz]e)"
+    r")\b",
+    re.IGNORECASE,
+)
+# Case matters: "reach" is a common word.
+_COMPLIANCE_NAMES = re.compile(r"\b(?:DEA|REACH)\b")
+
 _ALIASES = {"claude": "anthropic", "gpt": "openai", "google": "gemini"}
 _KEY_ENV = {
     "anthropic": "ANTHROPIC_API_KEY",
@@ -88,6 +113,10 @@ class GateResult:
 
 def is_enabled() -> bool:
     return os.getenv("NOVO_TOOL_GATE", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def is_about_compliance(message: str) -> bool:
+    return bool(_COMPLIANCE.search(message) or _COMPLIANCE_NAMES.search(message))
 
 
 def _timeout_seconds() -> float:
@@ -204,6 +233,8 @@ async def classify(message: str, tools: Iterable[Any]) -> GateResult:
     """Label one message. Never raises for a provider problem."""
     if len(message) > MAX_MESSAGE_CHARS:
         return GateResult("skipped", reason="message_too_long")
+    if is_about_compliance(message):
+        return GateResult("skipped", reason="compliance")
 
     timeout = _timeout_seconds()
     start = time.monotonic()

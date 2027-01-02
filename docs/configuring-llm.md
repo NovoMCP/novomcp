@@ -81,7 +81,9 @@ export NOVO_TOOL_GATE=on
 | `NOVO_TOOL_GATE_MODEL` | Model name; required for `gemini`, `mistral` and `cohere` | `claude-haiku-5-5`, or your `OPENAI_MODEL` or `OLLAMA_MODEL` |
 | `NOVO_TOOL_GATE_TIMEOUT` | Seconds to wait before searching anyway | 1.5 |
 
-**Each message is sent to that provider while the gate is on.** Use `ollama` to keep messages on your own machine; a local model may need a longer timeout. Azure OpenAI isn't supported here yet.
+**Messages are sent to that provider while the gate is on.** Use `ollama` to keep messages on your own machine; a local model may need a longer timeout. Azure OpenAI isn't supported here yet.
+
+Messages about legality, licences or controlled substances skip the gate: search runs as usual, and the message isn't sent to the gate's provider. This keeps the gate from hiding `check_compliance`.
 
 If there is no key, or the call fails or times out, search runs as it does with the gate off. `_meta.gate` in the response shows whether the gate ran and what it decided.
 
