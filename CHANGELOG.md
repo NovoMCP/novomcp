@@ -16,6 +16,9 @@ All notable changes to NovoMCP are recorded here. The format is [Keep a Changelo
 
 ### Changed
 - The start-up log no longer lists every route and every service that isn't connected. Set `LOG_LEVEL=DEBUG` to see them.
+- The description of `get_molecule_profile` now says when to use it, so semantic
+  tool search finds it more often for general questions such as "is this
+  drug-like?".
 
 ### Fixed
 - `.env.example` named 8026 for `OPENFOLD3_URL` and said the image collides with
